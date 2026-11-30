@@ -1481,4 +1481,52 @@ Object.assign(ACT,{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){ptCheck();nmCheck()}});
 
 init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();slLoad();ptLoad();mnCard();dcCard();ikCard();slCard();ptCard();qdLoad();qdCard();rdLoad();rdCard();setInterval(ptCheck,15000);setTimeout(mnCheck,2500);nmLoad();setTimeout(nmCheck,3000);setInterval(nmCheck,30000);setInterval(mnCheck,30000);
-</script></body></html>
+</script>
+<script>
+/* ===== إشعارات فورية من السيرفر (تصل والتطبيق مقفول) ===== */
+(function(){
+ var PUB='BEk0-yoKoQagHMzO03sS9XUnt4O7QiWwQsKaHF1HAbsDHqUPgLSbAE3r-TkWpwJcsTIeWq68laSHW9g7Y0L8WlI',STORE='https://script.google.com/macros/s/AKfycbyPHEcFYHXkiVI-8U9o1Qk88Od2VsDmd5m-tBZbup5F8uaVMtz62M1wA5zvI-_CAZg/exec',HZ=14,T=null,busy=false,LS='qr_push_h';
+ function u8(s){var p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from(Array.prototype.map.call(r,function(c){return c.charCodeAt(0)}))}
+ function sup(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&/^https?:/.test(location.protocol)}
+ function evs(){
+  var out=[],now=Date.now(),end=now+HZ*864e5,rn=!!S.rn,add=function(t,ti,b,g){if(t>now+20000&&t<end&&ti)out.push({t:Math.round(t),ti:String(ti),b:String(b||''),g:String(g)})};
+  var d0=new Date();
+  // 1) أوقات الصلاة
+  try{if(nmOn('pt'))for(var k=0;k<=HZ;k++){var dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k);ptTimes(dt).forEach(function(r){if(!PT.s.n[r.id])return;add(r.t,r.id==='mid'?'🌙 منتصف الليل':r.id==='sunrise'?'☀️ وقت الشروق':'🕌 حان الآن موعد صلاة '+r.n,ptFmt(r.t)+' — '+ptLocName(),'qr-pt-'+r.id)})}}catch(e){}
+  if(rn){
+   // 2) التذكيرات المخصصة (أذكار، حاسب نفسك، سورة الكهف، ليلة الجمعة...)
+   try{for(var k2=0;k2<=HZ;k2++){nmEvents(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k2,12,0).getTime()).forEach(function(x){add(x.t,x.ti,x.b,'qr-nm-'+x.g)})}}catch(e){}
+   // 3) تذكير مراجعة اليوم
+   try{if(S.ron&&nmOn('th')&&/^\d\d:\d\d$/.test(S.time||'')){var hm=S.time.split(':').map(Number);for(var k3=0;k3<=HZ;k3++){var y=d0.getFullYear(),m=d0.getMonth(),d=d0.getDate()+k3,i=Math.round((Date.UTC(y,m,d)-sd())/DAY);if(i<0||i>364||(!NN&&!S.hz.on)||full(i))continue;add(new Date(y,m,d,hm[0],hm[1]).getTime(),'📖 مراجعة الحفظ','حان وقت مراجعة اليوم — لم تسجّل إنجازك بعد','qr-rem')}}}catch(e){}
+   // 4) الفضل والأعمال (مناسبات) + صلتي
+   try{var t0=Date.UTC(d0.getFullYear(),d0.getMonth(),d0.getDate());mnAllR().forEach(function(o){if(MN.rm[o.id]===0)return;mnEvents(o).forEach(function(E){var R=mnRemAt(o,E);if(!(R>now+20000&&R<end))return;var a={o:o,E:E,R:R,k:mnKey(o,E)};if(!nmOn(nmCat(a))||MN.ack[a.k])return;var rd=new Date(R),dd=Math.round((E-Date.UTC(rd.getFullYear(),rd.getMonth(),rd.getDate()))/MNDAY),rel=dd<=0?'اليوم':dd===1?'غدًا':'بعد '+mnDays(dd);add(R,o.title||('📅 '+rel+': '+o.t),(o.a||'').split('\n')[0]||'افتح البطاقة لترى الفضل والأعمال','qr-mn-'+o.id)})})}catch(e){}
+   try{slEntries(now+864e5).forEach(function(a){if(!nmOn(nmCat(a)))return;add(a.R,a.o.title,(a.o.a||'').split('\n')[0]||'افتح ركن «صلتي»','qr-mn-'+a.o.id)})}catch(e){}
+  }
+  out.sort(function(a,b){return a.t-b.t});return out.slice(0,450)
+ }
+ async function sync(){
+  if(busy||V||!sup()||Notification.permission!=='granted')return;
+  busy=true;
+  try{
+   var reg=await navigator.serviceWorker.ready;
+   var sub=await reg.pushManager.getSubscription();
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(PUB)});
+   var list=evs(),h=sub.endpoint.slice(-24)+'|'+JSON.stringify(list.map(function(e){return[e.t,e.g,e.ti,e.b]}));
+   var prev={};try{prev=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+   if(prev.h===h&&Date.now()-(prev.ts||0)<216e5)return;
+   var r=await fetch(STORE,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'sync',sub:sub.toJSON(),events:list}),redirect:'follow'});
+   var j=await r.json();
+   if(j&&j.ok){try{localStorage.setItem(LS,JSON.stringify({h:h,ts:Date.now()}))}catch(e){}
+    if(!prev.ts&&typeof toast==='function')toast('✅ الإشعارات هتوصلك حتى لو التطبيق مقفول',4000)}
+  }catch(e){}finally{busy=false}
+ }
+ function soon(ms){clearTimeout(T);T=setTimeout(sync,ms||3000)}
+ window.qpSync=soon;
+ if(!sup())return;
+ ['save','nmSave','ptSave','mnSave'].forEach(function(n){var o=window[n];if(typeof o==='function')window[n]=function(){var r=o.apply(this,arguments);soon(4000);return r}});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)soon(500)});
+ setTimeout(sync,5000);
+ setInterval(function(){if(Notification.permission==='granted'&&S.rn)soon(500)},30000);
+})();
+</script>
+</body></html>
