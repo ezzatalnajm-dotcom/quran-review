@@ -1492,7 +1492,7 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
   var out=[],now=Date.now(),end=now+HZ*864e5,rn=!!S.rn,add=function(t,ti,b,g){if(t>now+20000&&t<end&&ti)out.push({t:Math.round(t),ti:String(ti),b:String(b||''),g:String(g)})};
   var d0=new Date();
   // 1) أوقات الصلاة
-  try{if(nmOn('pt'))for(var k=0;k<=HZ;k++){var dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k);ptTimes(dt).forEach(function(r){if(!PT.s.n[r.id])return;add(r.t,r.id==='mid'?'🌙 منتصف الليل':r.id==='sunrise'?'☀️ وقت الشروق':'🕌 حان الآن موعد صلاة '+r.n,ptFmt(r.t)+' — '+ptLocName(),'qr-pt-'+r.id)})}}catch(e){}
+  try{if(nmOn('pt'))for(var k=0;k<=HZ;k++){var dt=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k);ptTimes(dt).forEach(function(r){if(!PT.s.n[r.id])return;add(r.t,r.id==='mid'?'🌙 منتصف الليل':r.id==='sunrise'?'☀️ وقت الشروق':'🕌 حان الآن موعد صلاة '+r.n,ptFmt(r.t)+' — '+ptLocName(),'qr-pt-'+r.id);if(r.id!=='mid'&&r.id!=='sunrise')add(r.t-60000,'الأذان بعد دقيقة افتح التطبيق','صلاة '+r.n+' — '+ptFmt(r.t),'qr-pt1-'+r.id)})}}catch(e){}
   if(rn){
    // 2) التذكيرات المخصصة (أذكار، حاسب نفسك، سورة الكهف، ليلة الجمعة...)
    try{for(var k2=0;k2<=HZ;k2++){nmEvents(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+k2,12,0).getTime()).forEach(function(x){add(x.t,x.ti,x.b,'qr-nm-'+x.g)})}}catch(e){}
