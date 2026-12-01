@@ -1533,4 +1533,35 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
  setInterval(function(){if(Notification.permission==='granted'&&S.rn)soon(500)},30000);
 })();
 </script>
+<script>
+/* تنبيه لمرة واحدة لأجهزة أوبو وما شابهها: السماح بالنشاط في الخلفية حتى يصل إشعار الأذان والتطبيق مقفول */
+(function(){
+ try{
+  var ua=navigator.userAgent||'',LS='qr_oem_tip_v1';
+  var force=/[?&]oemtip=1/.test(location.search);
+  if(!force){
+   if(!/Android/i.test(ua))return;
+   if(/SAMSUNG|SM-[A-Z0-9]|Pixel/i.test(ua))return;
+   if(!/OPPO|CPH\d{3,4}|Realme|RMX\d{3,4}|OnePlus|Xiaomi|Redmi|POCO|MIUI|vivo|Huawei|HONOR/i.test(ua))return;
+   if(localStorage.getItem(LS))return;
+  }
+  function show(){
+   if(document.getElementById('qr-oem-tip'))return;
+   var d=document.createElement('div');d.id='qr-oem-tip';d.setAttribute('dir','rtl');
+   d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:center;padding:12px;font-family:inherit';
+   d.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#0f2a4a;border-radius:16px;box-shadow:0 -4px 24px rgba(0,0,0,.28);padding:16px 16px 14px;line-height:1.8;font-size:14px;border-top:4px solid #0f2a4a">'
+    +'<div style="font-weight:700;font-size:15px;margin-bottom:6px">🔔 عشان تنبيه الأذان يوصلك والتطبيق مقفول</div>'
+    +'<div style="font-size:13px;color:#33475f;margin-bottom:6px">موبايلك بيقفل التطبيقات في الخلفية. خطوة واحدة مرة واحدة بس:</div>'
+    +'<ol style="margin:0 18px 10px 0;padding:0;font-size:13px">'
+    +'<li>افتح <b>إعدادات الموبايل ← التطبيقات</b> واختار هذا التطبيق (أو كروم).</li>'
+    +'<li>ادخل <b>البطارية</b> ← فعّل <b>السماح بالنشاط في الخلفية</b> (Allow background activity) أو اختار <b>بدون قيود</b>.</li>'
+    +'<li>لو لقيت <b>تشغيل تلقائي</b> (Auto-launch) فعّله.</li></ol>'
+    +'<button id="qr-oem-ok" style="width:100%;padding:10px;border:0;border-radius:10px;background:#0f2a4a;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">تمام</button></div>';
+   document.body.appendChild(d);
+   document.getElementById('qr-oem-ok').onclick=function(){try{if(!force)localStorage.setItem(LS,'1')}catch(e){}d.remove();};
+  }
+  setTimeout(show,force?300:5000);
+ }catch(e){}
+})();
+</script>
 </body></html>
