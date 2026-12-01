@@ -1564,4 +1564,45 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
  }catch(e){}
 })();
 </script>
+<script>
+/* بطاقة لمرة واحدة: «فعّل تنبيه الأذان» — تطلب إذن الإشعارات بضغطة واحدة ثم تُفعّل الإشعار الخارجي وتسجّل الاشتراك */
+(function(){
+ try{
+  var LS='qr_adhan_card_v1',force=/[?&]adhancard=1/.test(location.search);
+  if(typeof V!=='undefined'&&V&&!force)return;
+  if(!window.Notification||!('serviceWorker' in navigator))return;
+  if(!force){
+   if(localStorage.getItem(LS))return;
+   if(Notification.permission!=='default')return;
+  }
+  var t0=Date.now();
+  function show(){
+   if(document.getElementById('qr-adhan-card'))return;
+   var d=document.createElement('div');d.id='qr-adhan-card';d.setAttribute('dir','rtl');
+   d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;justify-content:center;padding:12px;font-family:inherit';
+   d.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#0f2a4a;border-radius:16px;box-shadow:0 -4px 24px rgba(0,0,0,.28);padding:16px;line-height:1.8;font-size:14px;border-top:4px solid #0f2a4a;text-align:center">'
+    +'<div style="font-weight:700;font-size:15px;margin-bottom:4px">🕌 تنبيه الأذان</div>'
+    +'<div style="font-size:13px;color:#33475f;margin-bottom:10px">اضغط الزر وبعدها اختار «السماح» عشان يوصلك تنبيه قبل الأذان حتى لو التطبيق مقفول.</div>'
+    +'<button id="qr-adhan-ok" style="width:100%;padding:11px;border:0;border-radius:10px;background:#0f2a4a;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">فعّل تنبيه الأذان</button></div>';
+   document.body.appendChild(d);
+   document.getElementById('qr-adhan-ok').onclick=function(){
+    try{if(!force)localStorage.setItem(LS,'1')}catch(e){}
+    d.remove();
+    if(force)return;
+    try{
+     Promise.resolve(Notification.requestPermission()).then(function(p){
+      if(p==='granted'){try{S.rn=1;save();}catch(e){} try{window.qpSync&&window.qpSync(500)}catch(e){} try{toast('✅ تم تفعيل تنبيه الأذان',3500)}catch(e){}}
+      else{try{toast('لم يُسمح بالإشعارات — تقدر تفعّلها من إعدادات المتصفح للموقع',4000)}catch(e){}}
+     });
+    }catch(e){}
+   };
+  }
+  var iv=setInterval(function(){
+   if(Date.now()-t0<(force?300:7000))return;
+   if(document.getElementById('qr-oem-tip'))return; // لا نزاحم بطاقة أوبو
+   clearInterval(iv);show();
+  },1500);
+ }catch(e){}
+})();
+</script>
 </body></html>
