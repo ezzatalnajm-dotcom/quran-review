@@ -63,6 +63,7 @@ body.dark button.b.l{background:#2c4260;color:#fff}body.dark .d,body.dark .chip,
 .upd{display:none;position:fixed;top:0;left:0;right:0;background:var(--g);color:#000;text-align:center;padding:10px;font-weight:700;z-index:40}.upd.show{display:block}.upd a{color:#000}
 .rg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .mq{font-family:'Amiri Quran',serif;font-size:24px;line-height:2.4;text-align:justify;padding:6px 4px}
+.mq .hv{visibility:hidden}
 .mq .hl{background:#d4a93c55;border-radius:6px;padding:0 2px}.mq .ae{color:var(--g);font-size:.8em}
 .mq .sh{text-align:center;background:var(--n);color:#fff;border:1px solid var(--g);border-radius:8px;margin:10px 0 4px;font-size:20px}.mq .bs{text-align:center;font-size:22px;margin:4px 0}
 .mnav{display:flex;gap:8px;align-items:center;justify-content:center;margin:6px 0}
@@ -207,10 +208,10 @@ function scopeData(){const q0=MP.scope?MP.scope.q:null,a=q0!=null?SS[q0]:D.p[MP.
   g.ays.push({i,n,ws:T[i-1].split(' ').filter(Boolean).map(w=>{const x=norm(w);return{w,k:x?E.push(x)-1:-1}})})}
  return{a,b,segs,E}}
 function mqHtml(){const d=scopeData(),v=MP.view,st=MP.st||[],inH=i=>MP.hl.some(r=>i>=r.a&&i<=r.b);let h='';
- d.segs.forEach(g=>{if(g.ays[0].n===1)h+=`<div class="sh">سورة ${NM[g.q]}</div>`+(v!=='hide'&&g.q!==0&&g.q!==8?`<div class="bs">${BSM}</div>`:'');
+ d.segs.forEach(g=>{if(g.ays[0].n===1)h+=`<div class="sh">سورة ${NM[g.q]}</div>`+(g.q!==0&&g.q!==8?`<div class="bs${v==='hide'?' hv':''}">${BSM}</div>`:'');
   g.ays.forEach((y,ai)=>{const last=ai===g.ays.length-1;
-   if(v==='hide'){const k=y.ws.length,vf=ai===0?y.ws[0].w:'',vl=last&&(k>1||ai>0)?y.ws[k-1].w:'',hid=k-(vf?1:0)-(vl?1:0);
-    h+=(vf?`<span>${vf}</span> `:'')+(hid>0?'<span class="dt">· · ·</span> ':'')+(vl?`<span>${vl}</span> `:'')}
+   if(v==='hide'){const k=y.ws.length;
+    h+=y.ws.map((t,j)=>(j===0&&ai===0)||(j===k-1&&last&&(k>1||ai>0))?`<span>${t.w}</span>`:`<span class="hv">${t.w}</span>`).join(' ')+' '}
    else if(v==='review')h+=y.ws.map(t=>`<span class="${t.k>=0?(st[t.k]===0?'er':st[t.k]===2?'un':''):''}">${t.w}</span>`).join(' ')+' ';
    else h+=`<span class="${inH(y.i)?'hl':''}">${T[y.i-1]}</span> `;
    h+=`<span class="ae">﴿${AR(y.n)}﴾</span> `})});
