@@ -1153,6 +1153,7 @@ const slName=p=>((p.r||'')+' '+(p.n||'')).trim(),
  slIc=p=>({'الأم':'👩','الأب':'👨','الأخت':'👧','الأخ':'👦'}[p.r]||'🤝'),
  slEvery=n=>n===1?'كل يوم':n===2?'كل يومين':n<=10?'كل '+AR(n)+' أيام':'كل '+AR(n)+' يومًا',
  slOccObjs=p=>(p.occ||[]).map(id=>SLOC.find(x=>x.id===id)).filter(Boolean).concat(p.cu?[p.cu.c==='g'?{id:'cu',t:'تاريخ خاص',gm:p.cu.m,gd:p.cu.d}:{id:'cu',t:'تاريخ خاص',hm:p.cu.m,hd:[p.cu.d]}]:[]);
+function slPickShow(){const b=document.getElementById('slf_pick');if(b&&'contacts' in navigator&&'ContactsManager' in window)b.style.display=''}
 function slPhone(v){let d=String(v||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('00'))d=d.slice(2);if(d.length===8)d='974'+d;return d}
 function slInfo(p){const t0=mnT0();
  if(p.mode==='o'){let best=null;slOccObjs(p).forEach(o=>{const e=mnEvents(o).find(E=>E>=t0);if(e!=null&&(!best||e<best.E))best={E:e,t:o.t}});return best?{E:best.E,days:Math.round((best.E-t0)/MNDAY),occ:best.t}:null}
@@ -1176,7 +1177,7 @@ function slForm(id){const p=id?SL.people.find(x=>x.id===id):null,r=p?p.r:SLREL[0
  return`<h3>${p?'✏️ تعديل':'➕ إضافة شخص'}</h3>
 <p><label>العلاقة<br><select id="slf_r" onchange="slFormSync()">${SLREL.map(x=>`<option${r===x?' selected':''}>${x}</option>`).join('')}<option value="__o"${p&&!inL?' selected':''}>أخرى…</option></select></label> <input type="text" id="slf_ro" maxlength="40" placeholder="اكتب العلاقة" value="${p&&!inL?awE(r):''}"></p>
 <p><label>الاسم <small>(اتركه فارغًا إن كان شخصًا واحدًا بهذه العلاقة)</small><br><input type="text" id="slf_n" maxlength="60" style="width:100%" value="${p?awE(p.n||''):''}" placeholder="مثال: هالة"></label></p>
-<p><label>رقم الواتساب <small>(مع رمز الدولة، والرقم المكوّن من ٨ خانات يُعدّ قطريًا)</small><br><input type="tel" id="slf_p" dir="ltr" inputmode="tel" style="width:100%" value="${p?awE(p.ph||''):''}" placeholder="97455123456"></label></p>
+<p><label>رقم الواتساب <small>(مع رمز الدولة، والرقم المكوّن من ٨ خانات يُعدّ قطريًا)</small><br><input type="tel" id="slf_p" dir="ltr" inputmode="tel" style="width:100%" value="${p?awE(p.ph||''):''}" placeholder="97455123456"></label></p><p class="slcp" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:-4px"><button type="button" class="b l" data-act="slpick" id="slf_pick" style="display:none">📇 اختر من جهات الاتصال</button><button type="button" class="b l" data-act="slpaste">📋 لصق رقم</button></p>
 <p><label>التذكير بالتواصل<br><select id="slf_m" onchange="slFormSync()"><option value="d"${m==='d'?' selected':''}>كل عدد من الأيام</option><option value="o"${m==='o'?' selected':''}>في مناسبات أختارها</option></select></label></p>
 <p id="slf_dr"><label>كل كم يوم؟<br><input type="number" id="slf_d" min="1" max="3650" inputmode="numeric" style="width:100px" value="${p&&p.days?p.days:7}"> يوم</label></p>
 <div id="slf_or">${SLOC.map(o=>`<label class="ikr"><input type="checkbox" name="slf_oc" value="${o.id}"${occ.includes(o.id)?' checked':''}> ${o.t}</label>`).join('')}
@@ -1193,7 +1194,9 @@ Object.assign(ACT,{
  slwa(a){const p=SL.people.find(x=>x.id===a.dataset.id);if(!p)return;if(!p.ph)return toast('أضف رقم الواتساب بزر ✏️');const u='https://wa.me/'+p.ph;let w=null;try{w=window.open(u,'_blank','noopener')}catch(e){}if(!w)location.href=u},
  slok(a){const p=SL.people.find(x=>x.id===a.dataset.id);if(!p)return;p.last=iso(new Date());slSave();slPaint();slCard();mnBar();toast('✅ سُجّل التواصل — بارك الله فيك')},
  slbell(a){const id=a.dataset.id;if(MN.rm[id]===0)delete MN.rm[id];else MN.rm[id]=0;mnSave();slPaint();mnBar();toast(MN.rm[id]===0?'🔕 أُوقف التذكير بالتواصل':'🔔 سيُذكَّر بالتواصل')},
- sled(a){sheet(slForm(a.dataset.id));slFormSync()},sladd(){sheet(slForm());slFormSync()},
+ sled(a){sheet(slForm(a.dataset.id));slFormSync();slPickShow()},sladd(){sheet(slForm());slFormSync();slPickShow()},
+ async slpick(){try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(!r||!r.length)return;const c=r[0],tel=(c.tel||[])[0]||'',nm=((c.name||[])[0]||'').trim(),ph=slPhone(tel);if(!ph)return toast('جهة الاتصال بلا رقم');$('slf_p').value=ph;if(nm&&!$('slf_n').value.trim())$('slf_n').value=nm.slice(0,60);toast('تم اختيار '+(nm||'الرقم'))}catch(e){if(e&&e.name!=='AbortError')toast('تعذّر فتح جهات الاتصال — اكتب الرقم يدويًا')}},
+ async slpaste(){try{const t=await navigator.clipboard.readText(),ph=slPhone(t);if(!ph||ph.length<9||ph.length>15)return toast('لا يوجد رقم صالح في المنسوخ');$('slf_p').value=ph;toast('تم لصق الرقم')}catch(e){toast('اسمح بالوصول للحافظة أو اكتب الرقم يدويًا')}},
  slsave(a){const id=a.dataset.id,rv=$('slf_r').value,r=rv==='__o'?$('slf_ro').value.trim():rv,n=$('slf_n').value.trim(),ph=slPhone($('slf_p').value),mode=$('slf_m').value==='o'?'o':'d';
   if(!r)return toast('اكتب العلاقة');
   if(SL.people.some(x=>x.id!==id&&x.r===r)&&!n)return toast('هناك أكثر من «'+r+'» — اكتب الاسم للتمييز');
