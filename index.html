@@ -1605,4 +1605,37 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
  }catch(e){}
 })();
 </script>
+<script>
+/* آيفون: تنبيه لمرة واحدة بطريقة «إضافة إلى الشاشة الرئيسية» (إشعارات الويب على iOS تعمل فقط من الأيقونة المثبتة) */
+(function(){
+ try{
+  var LS='qr_ios_a2hs_v1',force=/[?&]ioshint=1/.test(location.search);
+  if(typeof V!=='undefined'&&V&&!force)return;
+  var ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios&&!force)return;
+  var standalone=!!navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(standalone&&!force)return;
+  if(!force&&localStorage.getItem(LS))return;
+  function show(){
+   if(document.getElementById('qr-ios-hint'))return;
+   var d=document.createElement('div');d.id='qr-ios-hint';d.setAttribute('dir','rtl');
+   d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;justify-content:center;padding:12px;font-family:inherit';
+   d.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#0f2a4a;border-radius:16px;box-shadow:0 -4px 24px rgba(0,0,0,.28);padding:16px;line-height:1.9;font-size:14px;border-top:4px solid #0f2a4a">'
+    +'<div style="font-weight:700;font-size:15px;margin-bottom:6px;text-align:center">🔔 لتصلك تنبيهات الأذان على الآيفون</div>'
+    +'<div style="font-size:13px;color:#33475f;margin-bottom:6px">الآيفون لا يسمح بالتنبيهات من صفحة الموقع العادية، فثبّت التطبيق مرة واحدة:</div>'
+    +'<ol style="margin:0 18px 10px 0;padding:0;font-size:13px">'
+    +'<li>افتح هذا الموقع في <b>Safari</b>.</li>'
+    +'<li>اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى).</li>'
+    +'<li>اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.</li>'
+    +'<li>افتح التطبيق من <b>الأيقونة الجديدة</b>، واضغط «فعّل تنبيه الأذان» ثم <b>السماح</b>.</li></ol>'
+    +'<div style="font-size:12px;color:#5b6b80;margin-bottom:8px">يلزم iOS 16.4 أو أحدث.</div>'
+    +'<button id="qr-ios-ok" style="width:100%;padding:10px;border:0;border-radius:10px;background:#0f2a4a;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">تمام</button></div>';
+   document.body.appendChild(d);
+   document.getElementById('qr-ios-ok').onclick=function(){try{if(!force)localStorage.setItem(LS,'1')}catch(e){}d.remove();};
+  }
+  setTimeout(show,force?300:6000);
+ }catch(e){}
+})();
+</script>
 </body></html>
