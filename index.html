@@ -238,7 +238,8 @@ function setMic(t,on){const m=$('mic');if(m){m.textContent=t;m.classList.toggle(
 function note(m,diag){const e=$('rcres');if(e)e.innerHTML=`<div class="warn">${m}${diag?'<br><button class="b" data-act="micchk">🎤 افحص الميكروفون</button> <button class="b l" data-act="rlrep">📋 تقرير المايك</button>':''}</div>`}
 /* تسجيل صوتك أثناء التسميع لتسمعه بعد الانتهاء (في الذاكرة فقط، لا يُحفظ) */
 let RCR=null,RCA=null,RCP=null;
-const rcBtn=()=>window.MediaRecorder?'<button class="b l" id="rcplay" data-act="rcplay">🔊 اسمع تسميعك</button>':'';
+const ANDR=/Android/i.test(navigator.userAgent||'');
+const rcBtn=()=>(window.MediaRecorder&&!ANDR)?'<button class="b l" id="rcplay" data-act="rcplay">🔊 اسمع تسميعك</button>':'';
 async function rcaStart(){rcaDrop();if(!navigator.mediaDevices||!window.MediaRecorder)return;
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});if(ended){st.getTracks().forEach(t=>t.stop());return}
   const mt=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'',mr=new MediaRecorder(st,mt?{mimeType:mt}:{}),ch=[],o={mr,st,drop:0};
@@ -254,7 +255,7 @@ function micDown(e){e.preventDefault&&e.preventDefault();try{e.target.setPointer
  if((rc||rst)&&toggled){recStop();return}if(rc||rst)return;holding=true;toggled=false;t0=Date.now();recStart()}
 function micUp(){if(!holding)return;holding=false;if(!rc&&!rst)return;if(Date.now()-t0<350){toggled=true;setMic('🔴 اضغط للإيقاف',1)}else recStop()}
 function recStart(){const R=SRC();if(!R){holding=false;note('المتصفح لا يدعم التعرف على الصوت. افتح التطبيق في كروم أو إيدج أو سفاري.',1);return}
- fin=[];inter='';stopping=false;ended=false;gaps=[];errs=0;cutN=0;rst=0;silentEnd=false;RL=[];RL0=Date.now();rlog('press',LOCON?'on-device':'');rcaStart();if(S.rm==='show'){S.rm='hide';save();document.querySelectorAll('[data-act="rm"]').forEach(b=>b.classList.toggle('on',b.dataset.v==='hide'))}MP.view='hide';MP.st=null;$('rcres').innerHTML='';$('mqw').innerHTML=mqHtml();
+ fin=[];inter='';stopping=false;ended=false;gaps=[];errs=0;cutN=0;rst=0;silentEnd=false;RL=[];RL0=Date.now();rlog('press',LOCON?'on-device':'');if(!ANDR)rcaStart();if(S.rm==='show'){S.rm='hide';save();document.querySelectorAll('[data-act="rm"]').forEach(b=>b.classList.toggle('on',b.dataset.v==='hide'))}MP.view='hide';MP.st=null;$('rcres').innerHTML='';$('mqw').innerHTML=mqHtml();
  const commit=()=>{if(inter.trim()){fin.push(inter);inter=''}};
  const live=()=>!stopping&&(holding||toggled),lab=()=>toggled?'🔴 اضغط للإيقاف':'🔴 أفلت للإيقاف';
  const go=()=>{rst=0;if(!live()){recFinish();return}
