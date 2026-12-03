@@ -938,7 +938,9 @@ function mnEvents(o){const c=mnCal(),r=[];c.forEach((x,i)=>{let ok=false;
  else if(o.hd){if(x.h&&(!o.hm||x.h.m===o.hm)){ok=o.hd.includes(x.h.d);if(!ok&&x.h.d===29&&o.hd.includes(30)){const n=c[i+1];ok=!!n&&(!n.h||n.h.m!==x.h.m)}}}
  else if(o.gd){ok=x.gm===o.gm&&x.gd===o.gd;if(!ok&&o.gm===2&&o.gd===29&&x.gm===2&&x.gd===28){const n=c[i+1];ok=!!n&&n.gm===3}}
  if(ok)r.push(x.t)});return r}
-function mnInfo(o){const t0=mnT0(),ev=mnEvents(o),len=o.len||1,cur=ev.find(e=>t0>=e&&t0<=e+(len-1)*MNDAY),nx=ev.find(e=>e>t0),E=cur!=null?cur:nx;return E==null?null:{E,cur:cur!=null,days:Math.round((E-t0)/MNDAY),h:mnHij(E+MN.set.off*MNDAY)}}
+const MNFAST={mon:1,bid:1,arf:1,ash:1};
+function mnInfo(o){const t0=mnT0(),ev=mnEvents(o),len=o.len||1,cur=ev.find(e=>t0>=e&&t0<=e+(len-1)*MNDAY),nx=ev.find(e=>e>t0),E=cur!=null?cur:nx;let done=false;if(cur!=null&&MNFAST[o.id]){try{const mg=ptTimes(new Date()).find(r=>r.id==='maghrib');done=!!mg&&Date.now()>=mg.t}catch(e){}}
+ return E==null?null:{E,cur:cur!=null,done,days:Math.round((E-t0)/MNDAY),h:mnHij(E+MN.set.off*MNDAY)}}
 function mnSun(date,lat,lon){const r=Math.PI/180,y=date.getFullYear(),m=date.getMonth(),d=date.getDate(),N=Math.floor((Date.UTC(y,m,d)-Date.UTC(y,0,0))/864e5),lh=lon/15,t=N+((18-lh)/24),M=.9856*t-3.289;
  let L=M+1.916*Math.sin(M*r)+.02*Math.sin(2*M*r)+282.634;L=(L%360+360)%360;let RA=Math.atan(.91764*Math.tan(L*r))/r;RA=(RA%360+360)%360;RA=(RA+(Math.floor(L/90)*90-Math.floor(RA/90)*90))/15;
  const sd=.39782*Math.sin(L*r),cd=Math.cos(Math.asin(sd)),ch=(Math.cos(90.833*r)-sd*Math.sin(lat*r))/(cd*Math.cos(lat*r));if(ch>1||ch<-1)return null;
@@ -960,7 +962,7 @@ function mnBar(){const b=$('mnbar');if(!b)return;if(V){b.hidden=true;return}cons
  b.innerHTML=`<span style="font-size:24px">📅</span><div><b>${awE(x.o.title||(x.rel+': '+x.o.t))}</b><small>${a.length>1?'و'+AR(a.length-1)+' مناسبة أخرى — ':''}اضغط لعرض الفضل والأعمال</small></div><button class="b g" data-act="mnopen" data-id="${x.o.id}">افتح</button><button class="b l" data-act="mnack" aria-label="إخفاء التذكير" title="إخفاء">✕</button>`;b.hidden=false}
 function mnDate(E,i){const e=new Date(E),g=MNWD[e.getUTCDay()]+' '+AR(e.getUTCDate())+' '+MNGM[e.getUTCMonth()]+' '+AR(e.getUTCFullYear())+' م';return i&&i.h?g+' · '+AR(i.h.d)+' '+MNHM[i.h.m-1]+' '+AR(i.h.y)+' هـ':g}
 const mnSorted=()=>mnAll().map(o=>({o,i:mnInfo(o)})).sort((a,b)=>(a.i?a.i.E:9e15)-(b.i?b.i.E:9e15));
-const mnDays=d=>d===1?'يوم واحد':d===2?'يومين':d>=3&&d<=10?AR(d)+' أيام':AR(d)+' يومًا',mnRel=i=>i?(i.cur?'جارية الآن':i.days===0?'اليوم':i.days===1?'غدًا':'بعد '+mnDays(i.days)):'—';
+const mnDays=d=>d===1?'يوم واحد':d===2?'يومين':d>=3&&d<=10?AR(d)+' أيام':AR(d)+' يومًا',mnRel=i=>i?(i.cur?(i.done?'انتهى صيام اليوم ✅':'جارية الآن'):i.days===0?'اليوم':i.days===1?'غدًا':'بعد '+mnDays(i.days)):'—';
 function mnStr(){const x=mnSorted().find(q=>q.i);return x?x.o.t.slice(0,16)+' · '+mnRel(x.i):'—'}
 function mnCard(){const e=$('mnsum');if(e)e.textContent=mnStr()}
 function mnTxt(s){return awE(s||'').replace(/\n/g,'<br>')}
