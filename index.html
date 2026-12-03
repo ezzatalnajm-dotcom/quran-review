@@ -338,9 +338,9 @@ function build(u){const m=new Uint8Array(6238),f=(a,b)=>{for(let i=a;i<=b;i++)m[
  R.forEach(r=>f(D.r[r-1],rEnd(r)));S.sel.s.forEach(n=>f(SS[n-1],SS[n-1]+D.c[n-1]-1));
  const any=(a,b)=>{for(let i=a;i<=b;i++)if(m[i])return 1;return 0};let it=[];
  if(PG[u]){const k=PG[u];for(let p=1;p<=604;p++){const a0=D.p[p-1],L=pEnd(p)-a0+1;for(let j=0;j<k;j++){const a=a0+Math.floor(j*L/k),b=a0+Math.floor((j+1)*L/k)-1;if(b>=a&&any(a,b))it.push({a,b})}}}
- else if(PN[u]){const k=PN[u];let run=[];const fl=()=>{for(let i=0;i<run.length;i+=k){const g=run.slice(i,i+k);it.push({a:D.p[g[0]-1],b:pEnd(g[g.length-1])})}run=[]};for(let p=1;p<=604;p++){any(D.p[p-1],pEnd(p))?run.push(p):fl()}fl()}
+ else if(PN[u]){const k=PN[u];let run=[];const fl=()=>{const o=S.order==='rev'?run.length%k:0;for(let i=0;i<run.length;i+=(i===0&&o?o:k)){const g=run.slice(i,i+(i===0&&o?o:k));it.push({a:D.p[g[0]-1],b:pEnd(g[g.length-1])})}run=[]};for(let p=1;p<=604;p++){any(D.p[p-1],pEnd(p))?run.push(p):fl()}fl()}
  else if(u==='sur'){for(let q=0;q<114;q++){let lo=0,hi=0;for(let i=SS[q];i<SS[q]+D.c[q];i++)if(m[i]){lo=lo||i;hi=i}if(lo)it.push({a:lo,b:hi})}}
- else{const k=UN[u][1];let run=[];const fl=()=>{for(let i=0;i<run.length;i+=k){const g=run.slice(i,i+k);it.push({a:D.r[g[0]-1],b:rEnd(g[g.length-1])})}run=[]};
+ else{const k=UN[u][1];let run=[];const fl=()=>{const o=S.order==='rev'?run.length%k:0;for(let i=0;i<run.length;i+=(i===0&&o?o:k)){const g=run.slice(i,i+(i===0&&o?o:k));it.push({a:D.r[g[0]-1],b:rEnd(g[g.length-1])})}run=[]};
   for(let r=1;r<=240;r++){any(D.r[r-1],rEnd(r))?run.push(r):fl()}fl()}
  if(S.order==='rev')it.reverse();return it}
 function plan(){const it=build(S.unit);return{it,N:it.length,Dc:it.length}}
