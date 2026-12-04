@@ -173,6 +173,8 @@ body.dark .ikcell,body.dark .ike{border-color:#2c4260}
 .mv{flex-direction:row!important;gap:8px}.mv button{width:46px!important;min-height:44px!important;height:44px;font-size:20px!important;border-radius:10px!important;background:#0000000d!important}
 .awr .awrm{min-height:44px;padding:4px 12px!important;font-size:14px!important}.awr>button[data-act=awedit],.awr>button[data-act=awcedit],.awr>button[data-act=awdel]{min-width:44px;min-height:44px;font-size:18px}
 .awr.awdg{z-index:50;box-shadow:0 8px 24px #0005;opacity:.95;transition:none!important}.awr.awsh{transition:transform .15s}</style>
+<style>.aw{scroll-behavior:auto!important}.awr,.awr *{-webkit-touch-callout:none}</style>
+<style>.awmodes .b,.awmodes.top .b{white-space:normal!important;font-size:clamp(12.5px,4.1vw,15.5px)!important;line-height:1.15!important;padding:10px 3px!important;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible!important;text-overflow:clip!important}</style>
 </head><body>
 <header><div class="tb"><button data-act="theme" id="bt" title="ليلي / نهاري">🌙</button><button data-act="mode" id="bm" title="كمبيوتر / هاتف">🖥️</button><button data-act="shareapp" title="مشاركة التطبيق">📤</button><button data-act="notif" title="الإشعارات">🔔</button><button class="pill" data-act="install">📲 تثبيت التطبيق</button></div><h1>📖 مراجعة الحفظ</h1><p>خطة مراجعة على مدار السنة</p></header>
 <div class="vb">👀 وضع المشاهدة فقط <span id="vd"></span> — <a data-act="exit">فتح نسختي</a></div>
@@ -640,7 +642,7 @@ const awDefN=x=>AW.mode==='k'&&x.nk?x.nk:x.n,awCnt=x=>{const c=(AW.cnt[AW.mode]|
 function awMusBtn(x){return x.s?`<div class="rcb"><button class="b g" data-act="awmus" data-s="${x.s}"${x.a1?` data-a1="${x.a1}" data-a2="${x.a2}"`:''}>📖 ${x.a1?'افتح الآيات في المصحف':'افتح سورة '+awE(NM[x.s-1])+' في المصحف'}</button></div>`:''}
 const awlSel=()=>(AW.sel[AW.mode]||AWDEF[AW.mode]).filter(x=>x!=='wk'),awCOn=()=>AW.custom.filter(x=>!(AW.cx[AW.mode]||[]).includes(x.id)).length;
 function awlPaint(){const el=$('awli');if(!el)return;const m=AW.mode,sel=new Set(awlSel());
- let h=`<div class="rcb awmodes top" id="awmodes"><button class="b l" data-act="awlrst" data-m="d">↩︎ اختيار افتراضي</button><button class="b l" data-act="awlall" data-v="1" data-m="a">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0" data-m="c">✋ تحديد خاص</button></div><h3 class="awct" style="margin-top:14px">📚 كل الأذكار</h3>
+ let h=`<div class="rcb awmodes top" id="awmodes"><button class="b l" data-act="awlrst" data-m="d">اختيار افتراضي</button><button class="b l" data-act="awlall" data-v="1" data-m="a">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0" data-m="c">✋ تحديد خاص</button></div><h3 class="awct" style="margin-top:14px">📚 كل الأذكار</h3>
 <div class="mnref">من كتاب الأذكار للإمام النووي — جمع وترتيب الشيخ رضوان صمدي</div>
 <div class="ikgd">اختر ما تريده في قائمة <b>${m==='k'?'الصغار':'الكبار'}</b> بالدائرة ◯ أمام كل بطاقة (اخترتَ <b id="lbtot">${AR(sel.size+awCOn())}</b>). ثم رتّبها بالأسهم ▲▼ في قائمتك أعلاه، وغيّر العدد بالقلم ✏️.</div>
 `;
@@ -710,7 +712,10 @@ function awCur(){const L=awItems().filter(awDue);let x=L.find(i=>i.id===AW.cur);
 function awTxt(x){if(x.s&&!x.q){const a=SS[x.s-1]-1,c=D.c[x.s-1];let o=[];for(let i=0;i<c;i++)o.push(T[a+i]+' ﴿'+AR(i+1)+'﴾');return(x.s>1?BSM+'<br>':'')+o.join(' ')}return x.x||''}
 function awStr(){awDay();if(!$('aw').classList.contains('show'))AW.per=new Date().getHours()<12?'m':'e';const L=awItems().filter(awDue),d=L.filter(i=>awV(i)>=i.n).length;return(AW.per==='m'?'🌅 ':'🌙 ')+AR(d)+'/'+AR(L.length)}
 function awCard(){const e=$('awsum');if(e)e.textContent=awStr()}
-function awPaint(){const el=$('awb');if(!el)return;awDay();const L=awItems(),LD=L.filter(awDue),x=awCur(),v=x?awV(x):0,n=x?x.n:1,dn=LD.filter(i=>awV(i)>=i.n).length,all=LD.length>0&&dn===LD.length,C=2*Math.PI*135,off=C*(1-v/n),
+function awAnc(){try{const sc=$('aw');if(!sc||sc.scrollTop<=0)return null;const vh=sc.clientHeight,st=sc.getBoundingClientRect().top;const rs=document.querySelectorAll('.awls .awr');for(const r of rs){const b=r.getBoundingClientRect();if(b.bottom>st+70&&b.top<st+vh){return{id:r.dataset.id,top:b.top}}}}catch(e){}return null}
+function awAncR(p){try{if(!p)return;const sc=$('aw');const r=[...document.querySelectorAll('.awls .awr')].find(q=>q.dataset.id===p.id);if(!r)return;const d=r.getBoundingClientRect().top-p.top;if(Math.abs(d)>1)sc.scrollTo({top:sc.scrollTop+d,behavior:'instant'})}catch(e){}}
+function awPaint(){const __p=awAnc();try{awPaint0()}finally{awAncR(__p)}}
+function awPaint0(){const el=$('awb');if(!el)return;awDay();const L=awItems(),LD=L.filter(awDue),x=awCur(),v=x?awV(x):0,n=x?x.n:1,dn=LD.filter(i=>awV(i)>=i.n).length,all=LD.length>0&&dn===LD.length,C=2*Math.PI*135,off=C*(1-v/n),
   hasR=x&&AW.rec[x.id],recNow=!!(AWREC&&x&&AWREC.id===x.id),playing=!!(AWPL&&x&&AWPL.id===x.id);
  const seg=(a,b)=>`<div class="seg2">${b.map(o=>`<button class="${a===o[0]?'on':''}" data-act="${o[2]}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
  el.innerHTML=`<div class="awtop"><div class="awtot"><small><i id="awdot" class="dot"></i>⏱ المدة الإجمالية</small><b id="awtt" class="dig">00:00</b></div>
@@ -742,7 +747,7 @@ Object.assign(ACT,{
  awrad(){awOpen()},awx(){awClose()},
  awmode(a){awTStop();awRecStop();awPlayStop();AW.mode=a.dataset.v==='k'?'k':'a';AW.cur=null;awSave();awPaint();awlPaint()},
  awper(a){awTStop();awRecStop();awPlayStop();AW.per=a.dataset.v==='e'?'e':'m';AW.cur=null;awPaint()},
- awsel(a){if(a.dataset.id!==AW.cur){awTStop();awRecStop();awPlayStop()}AW.cur=a.dataset.id;awPaint();const r=$('awr0');r&&r.scrollIntoView({behavior:'smooth',block:'center'})},
+ awsel(a){if(a.dataset.id!==AW.cur){awTStop();awRecStop();awPlayStop()}AW.cur=a.dataset.id;awPaint()},
  awtap(){awInc(0)},awplus(){awInc(1)},
  awundo(){const x=awCur();if(!x)return;const k=awKey(x),v=AW.c[k]||0;if(v>0){AW.c[k]=v-1;awSave();awPaint()}},
  awrst(){const x=awCur();if(!x)return;const k=awKey(x);if((AW.c[k]||0)>=10&&!confirm('إعادة هذا الذكر من البداية؟'))return;if(AWR&&AWR.k===k)AWR=null;delete AW.c[k];delete AW.t[k];awSave();awPaint()},
