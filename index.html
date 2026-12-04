@@ -1367,9 +1367,9 @@ Object.assign(ACT,{
 /* ===== إدارة الإشعارات ===== */
 const NMK='qr_nm',NMR=[['th','📖','مراجعة التحفيظ'],['sl','🤝','صلتي','حسب الذكرى'],['dc','🕊️','يدعو له','حسب المناسبة'],['mn','📅','المناسبات','حسب المناسبة'],['kh','🌟','فضل خاتم المرسلين','حديث كل ليلة جمعة'],['mu','📿','أذكار المتعبد','ذكر كل يوم'],['az','🤲','أذكار الصباح والمساء','مرة صباحًا ومرة مساءً'],['qd','🕋','القضاء','كل يوم إن كان عليك قضاء'],['pt','🕌','مواقيت الصلاة','كل صلاة حسب ضبطك'],['kf','📖','سورة الكهف','يوم الجمعة قبل الصلاة'],['hs','⚖️','حاسب نفسك','كل يوم']],NMDEF={kh:'20:00',mu:'10:00',az1:'06:30',az2:'17:00',qd:'21:00',hs:'22:00'};
 let NMG={all:1,c:{},t:{},kfm:60,fired:{}},NMS=0;
-function nmLoad(){try{const o=JSON.parse(lsg(NMK)||'{}');NMG.all=o.all===0?0:1;NMG.c=o.c&&typeof o.c==='object'?o.c:{};NMG.t=o.t&&typeof o.t==='object'?o.t:{};NMG.kfm=Math.max(5,Math.min(600,+o.kfm||60));NMG.fired=o.fired&&typeof o.fired==='object'?o.fired:{}}catch(e){}}
+function nmLoad(){try{const o=JSON.parse(lsg(NMK)||'{}');NMG.all=1;if(o.all===0)NMR.forEach(r=>{NMG.c[r[0]]=0});NMG.c=o.c&&typeof o.c==='object'?o.c:{};NMG.t=o.t&&typeof o.t==='object'?o.t:{};NMG.kfm=Math.max(5,Math.min(600,+o.kfm||60));NMG.fired=o.fired&&typeof o.fired==='object'?o.fired:{}}catch(e){}}
 function nmSave(){try{const k=Object.keys(NMG.fired);if(k.length>80)k.sort().slice(0,40).forEach(x=>delete NMG.fired[x]);localStorage.setItem(NMK,JSON.stringify(NMG))}catch(e){}}
-const nmOn=c=>!!NMG.all&&NMG.c[c]!==0,nmTm=k=>/^\d\d:\d\d$/.test(NMG.t[k]||'')?NMG.t[k]:NMDEF[k];
+const nmOn=c=>NMG.c[c]!==0,nmTm=k=>/^\d\d:\d\d$/.test(NMG.t[k]||'')?NMG.t[k]:NMDEF[k];
 const nmCat=a=>a.k&&String(a.k).startsWith('sl:')?'sl':(typeof DC!=='undefined'&&DC.people.some(p=>p.id===a.o.id))?'dc':'mn';
 const nmSnip=(t,n)=>{t=String(t).replace(/\s+/g,' ').trim();return t.length>(n||110)?t.slice(0,n||110)+'…':t};
 function nmPush(t,b,tag){const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:tag||'qr-nm',lang:'ar',dir:'rtl'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)return navigator.serviceWorker.ready.then(r=>r.showNotification(t,o))}catch(e){}try{new Notification(t,o)}catch(e){}}
@@ -1387,8 +1387,11 @@ function nmSheet(){NMS=1;const tm=(k,l)=>`<label>${l} <input type="time" value="
  ex={th:`<button class="b l" data-act="nmold">⚙️ الوقت والشكل</button>`,kh:tm('kh','مساء الخميس'),mu:tm('mu','الساعة'),az:tm('az1','صباحًا')+tm('az2','مساءً'),qd:tm('qd','الساعة'),pt:`<button class="b l" data-act="pto">⚙️ ضبط كل صلاة</button>`,kf:`<label>قبل الصلاة بـ <input type="number" min="5" max="600" value="${NMG.kfm}" style="width:70px" onchange="nmKfm(this.value)"> دقيقة</label>`,hs:tm('hs','الساعة')},
  ds={th:S.ron?'يوميًا عند '+S.time:'يوميًا'},
  rows=NMR.map(([k,ic,nm,d])=>{const on=k==='th'?(NMG.c.th!==0&&!!S.ron):NMG.c[k]!==0;return `<div class="nmr"><label><input type="checkbox" ${on?'checked':''} onchange="nmSet('${k}',this.checked)"> <b>${ic} ${nm}</b></label><small>${ds[k]||d}</small>${ex[k]||''}</div>`}).join('');
- sheet(`<h3>🔔 إدارة الإشعارات</h3><div class="nmr"><label><input type="checkbox" ${NMG.all?'checked':''} onchange="nmSet('all',this.checked)"> <b>تشغيل كل الإشعارات</b></label><small>عند الإيقاف تُكتم إشعارات كل الأركان دفعة واحدة، وتبقى إعداداتها محفوظة.</small></div>${rows}<div class="nmr"><label><input type="checkbox" ${S.rn?'checked':''} onchange="setRn(this.checked)"> إظهار الإشعار خارج التطبيق (مثل واتساب)</label><small>إذن المتصفح: ${PERM()}</small></div><p><button class="b g big" data-act="testn">🔔 جرّب إشعارًا الآن</button></p><div class="ib"><small>الإشعارات تصل ما دام التطبيق مفتوحًا أو في الخلفية، ولا تصل إذا أُغلق تمامًا. وإشعارات صلتي ويدعو له والمناسبات تُضبط أيضًا لكل بطاقة بزر 🔔 داخل ركنها.</small></div>`)}
-function nmSet(k,v){if(k==='all')NMG.all=v?1:0;else{NMG.c[k]=v?1:0;if(k==='th'){S.ron=v?1:0;save()}}nmSave();if(v&&k!=='all'&&S.rn&&window.Notification&&Notification.permission==='default')toast('اضغط «إظهار الإشعار خارج التطبيق» ليصلك الإشعار خارج التطبيق',3500)}
+ sheet(`<h3>🔔 إدارة الإشعارات</h3><div class="nmr" id="nmAllBox" style="background:${nmAllOn()?'#e8f5ec':'#fdeceb'};border:2px solid ${nmAllOn()?'#2e8b57':'#c0392b'};border-radius:12px;padding:12px"><label style="font-size:17px"><input id="nmAll" type="checkbox" style="width:22px;height:22px;vertical-align:middle" ${nmAllOn()?'checked':''} onchange="nmSet('all',this.checked)"> <b id="nmAllT">${nmAllOn()?'🔔 كل الإشعارات مفعّلة':'🔕 الإشعارات متوقفة أو مفعّلة جزئيًا'}</b></label><small id="nmAllH">${nmAllOn()?'أزل العلامة لإيقاف الكل دفعة واحدة.':'ضع العلامة لتشغيل الكل دفعة واحدة. ويمكنك تشغيل أو إيقاف كل إشعار على حدة تحته.'}</small></div>${rows}<div class="nmr"><label><input type="checkbox" ${S.rn?'checked':''} onchange="setRn(this.checked)"> إظهار الإشعار خارج التطبيق (مثل واتساب)</label><small>إذن المتصفح: ${PERM()}</small></div><p><button class="b g big" data-act="testn">🔔 جرّب إشعارًا الآن</button></p><div class="ib"><small>الإشعارات تصل خارج التطبيق بعد السماح من المتصفح، وصوتها هو صوت إشعارات كروم في هاتفك (لا يُشغَّل صوت أذان مخصص). وإشعارات صلتي ويدعو له والمناسبات تُضبط أيضًا لكل بطاقة بزر 🔔 داخل ركنها.</small></div>`)}
+function nmAllOn(){return NMR.every(r=>NMG.c[r[0]]!==0&&(r[0]!=='th'||!!S.ron))}
+function nmMaster(){const a=nmAllOn(),e=$('nmAll'),b=$('nmAllBox'),t=$('nmAllT'),h=$('nmAllH');if(e)e.checked=a;if(b){b.style.background=a?'#e8f5ec':'#fdeceb';b.style.borderColor=a?'#2e8b57':'#c0392b'}if(t)t.textContent=a?'🔔 كل الإشعارات مفعّلة':'🔕 الإشعارات متوقفة أو مفعّلة جزئيًا';if(h)h.textContent=a?'أزل العلامة لإيقاف الكل دفعة واحدة.':'ضع العلامة لتشغيل الكل دفعة واحدة. ويمكنك تشغيل أو إيقاف كل إشعار على حدة تحته.'}
+function nmSet(k,v){if(k==='all'){NMG.all=1;NMR.forEach(r=>{NMG.c[r[0]]=v?1:0});S.ron=v?1:0;save();nmSave();NMS&&nmSheet();if(v){try{window.qrNd&&window.qrNd()}catch(e){}if(!S.rn&&window.Notification&&Notification.permission!=='denied')setRn(true)}return}
+ NMG.c[k]=v?1:0;if(k==='th'){S.ron=v?1:0;save()}nmSave();nmMaster();if(v&&k!=='pt'||v){try{if(k==='pt')window.qrNd&&window.qrNd()}catch(e){}}if(v&&!S.rn&&window.Notification&&Notification.permission==='default')toast('اضغط «إظهار الإشعار خارج التطبيق» ليصلك الإشعار خارج التطبيق',3500)}
 function nmTime(k,v){if(!/^\d\d:\d\d$/.test(v))return;NMG.t[k]=v;Object.keys(NMG.fired).forEach(x=>{if(x.startsWith(k.replace(/\d$/,'')))delete NMG.fired[x]});nmSave()}
 function nmKfm(v){NMG.kfm=Math.max(5,Math.min(600,Math.floor(+v)||60));nmSave()}
 Object.assign(ACT,{nmold(){notifSheet()}});
@@ -1573,6 +1576,7 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
   }
   function show(){
    if(document.getElementById('qr-oem-tip'))return;
+   if(document.getElementById('qr-adhan-card')){setTimeout(show,3000);return}
    var d=document.createElement('div');d.id='qr-oem-tip';d.setAttribute('dir','rtl');
    d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:center;padding:12px;font-family:inherit';
    d.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#0f2a4a;border-radius:16px;box-shadow:0 -4px 24px rgba(0,0,0,.28);padding:16px 16px 14px;line-height:1.8;font-size:14px;border-top:4px solid #0f2a4a">'
@@ -1591,43 +1595,51 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
 })();
 </script>
 <script>
-/* بطاقة لمرة واحدة: «فعّل تنبيه الأذان» — تطلب إذن الإشعارات بضغطة واحدة ثم تُفعّل الإشعار الخارجي وتسجّل الاشتراك */
+/* بطاقة الإعداد الأول: تثبيت التطبيق + السماح بالإشعارات بالإعدادات الافتراضية */
 (function(){
  try{
-  var LS='qr_adhan_card_v1',force=/[?&]adhancard=1/.test(location.search);
+  var LS='qr_setup_card_v1',force=/[?&]setupcard=1/.test(location.search);
+  window.qrNd=function(){try{if(PT.s&&PT.s.n&&Object.keys(PT.s.n).length===0){['fajr','dhuhr','asr','maghrib','isha'].forEach(function(i){PT.s.n[i]=true});ptSave()}}catch(e){}};
+  try{if(!force&&window.Notification&&Notification.permission==='granted'&&S.rn&&!localStorage.getItem('qr_nd_v1')){localStorage.setItem('qr_nd_v1','1');qrNd();window.qpSync&&window.qpSync(1500)}}catch(e){}
   if(typeof V!=='undefined'&&V&&!force)return;
   if(!window.Notification||!('serviceWorker' in navigator))return;
+  var installed=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   if(!force){
    if(localStorage.getItem(LS))return;
    if(Notification.permission!=='default')return;
+   if(NMR.every(function(r){return NMG.c[r[0]]===0}))return;
   }
   var t0=Date.now();
   function show(){
    if(document.getElementById('qr-adhan-card'))return;
    var d=document.createElement('div');d.id='qr-adhan-card';d.setAttribute('dir','rtl');
    d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99998;display:flex;justify-content:center;padding:12px;font-family:inherit';
+   var bs='width:100%;padding:11px;border:0;border-radius:10px;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:8px;';
    d.innerHTML='<div style="max-width:430px;width:100%;background:#fff;color:#0f2a4a;border-radius:16px;box-shadow:0 -4px 24px rgba(0,0,0,.28);padding:16px;line-height:1.8;font-size:14px;border-top:4px solid #0f2a4a;text-align:center">'
-    +'<div style="font-weight:700;font-size:15px;margin-bottom:4px">🕌 تنبيه الأذان</div>'
-    +'<div style="font-size:13px;color:#33475f;margin-bottom:10px">اضغط الزر وبعدها اختار «السماح» عشان يوصلك تنبيه قبل الأذان حتى لو التطبيق مقفول.</div>'
-    +'<button id="qr-adhan-ok" style="width:100%;padding:11px;border:0;border-radius:10px;background:#0f2a4a;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer">فعّل تنبيه الأذان</button></div>';
+    +'<div style="font-weight:700;font-size:16px;margin-bottom:4px">✨ جهّز التطبيق بخطوتين</div>'
+    +'<div style="font-size:13px;color:#33475f">الأذان، تذكير المراجعة، صلتي، يدعو له والمناسبات تصلك خارج التطبيق. وتقدر توقفها كلها بزر واحد من 🔔 إدارة الإشعارات.</div>'
+    +(installed?'':'<button id="qr-su-inst" style="'+bs+'background:#2e8b57">① 📲 ثبّت التطبيق</button>')
+    +'<button id="qr-adhan-ok" style="'+bs+'background:#0f2a4a">'+(installed?'':'② ')+'🔔 فعّل الإشعارات</button>'
+    +'<button id="qr-su-later" style="width:100%;padding:8px;border:0;background:none;color:#6b7c93;font-size:13px;font-family:inherit;cursor:pointer;margin-top:2px">لاحقًا</button></div>';
    document.body.appendChild(d);
+   var close=function(){if(!force)try{localStorage.setItem(LS,'1')}catch(e){}d.remove()};
+   var inst=document.getElementById('qr-su-inst');
+   if(inst)inst.onclick=function(){try{if(force)return;if(DP){DP.prompt();DP.userChoice&&DP.userChoice.then(function(c){if(c.outcome==='accepted'){toast('✅ جارٍ التثبيت');inst.remove()}DP=null})}else{installSheet()}}catch(e){}};
+   document.getElementById('qr-su-later').onclick=close;
    document.getElementById('qr-adhan-ok').onclick=function(){
-    try{if(!force)localStorage.setItem(LS,'1')}catch(e){}
-    d.remove();
-    if(force)return;
+    close();if(force)return;
     try{
      Promise.resolve(Notification.requestPermission()).then(function(p){
-      if(p==='granted'){try{S.rn=1;save();}catch(e){} try{window.qpSync&&window.qpSync(500)}catch(e){} try{toast('✅ تم تفعيل تنبيه الأذان',3500)}catch(e){}}
+      if(p==='granted'){try{S.rn=1;save();qrNd();localStorage.setItem('qr_nd_v1','1')}catch(e){} try{window.qpSync&&window.qpSync(500)}catch(e){} try{toast('✅ تم تفعيل الإشعارات',3500)}catch(e){}}
       else{try{toast('لم يُسمح بالإشعارات — تقدر تفعّلها من إعدادات المتصفح للموقع',4000)}catch(e){}}
      });
     }catch(e){}
    };
   }
   var iv=setInterval(function(){
-   if(Date.now()-t0<(force?300:7000))return;
-   if(document.getElementById('qr-oem-tip'))return; // لا نزاحم بطاقة أوبو
+   if(Date.now()-t0<(force?300:2500))return;
    clearInterval(iv);show();
-  },1500);
+  },1000);
  }catch(e){}
 })();
 </script>
