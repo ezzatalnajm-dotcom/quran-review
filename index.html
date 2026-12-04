@@ -619,7 +619,7 @@ const AWLIB=[
 {id:'wk',g:10,t:'سورة الكهف',n:1,w:3,dy:5,s:18,q:1}
 ];
 for(let i=AWLIB.length;i--;)if(AWLIB[i].id==='wk')AWLIB.splice(i,1);const AWLM={};AWLIB.forEach(x=>{AWLM[x.id]=x});
-const AWDEF={a:['ah','as','ab','am','al'],k:['kf','ki','kq','kn','ah','as','ab','am','al']},AWAL={kh:'ah',ks:'as',kb:'ab',km:'am',kl:'al'};
+const AWDEF={a:['kf','ki','kq','kn','ah','as','ab','am','al'],k:['kf','ki','kq','kn','ah','as','ab','am','al']},AWAL={kh:'ah',ks:'as',kb:'ab',km:'am',kl:'al'};
 let AW={mode:'a',custom:[],day:'',c:{},t:{},ord:{},sel:{a:null,k:null},cnt:{a:{},k:{}},cx:{a:[],k:[]},sn:1,tk:0,vib:0,rec:{},per:'m',cur:null,pg:0,zoom:0},AWL=null,AWR=null,AWREC=null,AWPL=null,AWA=null,AWDB=null,AWI=0,AWF=0;
 const awE=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const awVib=(p,f)=>{try{if((f||AW.vib)&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
