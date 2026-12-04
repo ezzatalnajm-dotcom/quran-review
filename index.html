@@ -168,7 +168,7 @@ body.dark .ikcell,body.dark .ike{border-color:#2c4260}
 .qbs{text-align:center;font-weight:700;min-height:26px;color:var(--h)}.qbt{text-align:center;line-height:1.8}
 @media (prefers-reduced-motion:reduce){.qbro{transition:none}}
 @media (prefers-reduced-motion:reduce){.awring .pg{transition:none}}
-</style></head><body>
+</style><style>.rcb.awmodes{flex-wrap:nowrap;gap:6px}.awmodes .b{flex:1;padding:10px 2px;font-size:13px;white-space:nowrap;min-width:0}.awmodes .b.act{background:#2e8b57!important;color:#fff!important;font-weight:700;box-shadow:0 0 0 3px rgba(46,139,87,.4)}body.dark .awmodes .b.act{background:#3fae72!important;color:#06210f!important;box-shadow:0 0 0 3px rgba(63,174,114,.5)}</style><style>.rcb.awmodes.top{margin:0 0 6px;gap:6px}.awmodes.top .b{padding:7px 2px;font-size:12px}</style></head><body>
 <header><div class="tb"><button data-act="theme" id="bt" title="ليلي / نهاري">🌙</button><button data-act="mode" id="bm" title="كمبيوتر / هاتف">🖥️</button><button data-act="shareapp" title="مشاركة التطبيق">📤</button><button data-act="notif" title="الإشعارات">🔔</button><button class="pill" data-act="install">📲 تثبيت التطبيق</button></div><h1>📖 مراجعة الحفظ</h1><p>خطة مراجعة على مدار السنة</p></header>
 <div class="vb">👀 وضع المشاهدة فقط <span id="vd"></span> — <a data-act="exit">فتح نسختي</a></div>
 <main><section id="mnbar" class="card mnbar" hidden></section><section id="today" class="card"></section><div id="alert"></div><section id="stats" class="stats"></section><section id="week" class="card"></section><section class="card"><div class="meta" style="margin:0 0 6px">🚩 بداية الدورة · 🏁 نهاية الدورة</div><div id="cal"></div></section><section id="ibcard" class="card"><h2>🤲 العبادة اليومية</h2><div class="ibg"><button class="ibb" data-act="awrad"><b>🤲 الأوراد والمسبحة</b><small id="awsum"></small></button><button class="ibb" data-act="nwo"><b>🕌 النوافل</b><small id="nwsum"></small></button><button class="ibb" data-act="qbo"><b>🧭 القبلة</b><small>الاتجاه</small></button><button class="ibb" data-act="mno"><b>📅 المناسبات</b><small id="mnsum"></small></button><button class="ibb" data-act="dco"><b>🕊️ يدعو له</b><small id="dcsum"></small></button><button class="ibb" data-act="iko"><b>⚖️ حاسب نفسك</b><small id="iksum"></small></button><button class="ibb" data-act="slo"><b>🤝 صلتي</b><small id="slsum"></small></button><button class="ibb" data-act="pto"><b>🕌 مواقيت</b><small id="ptsum"></small></button><button class="ibb" data-act="qdo"><b>🕋 القضاء</b><small id="qdsum"></small></button><button class="ibb" data-act="rdo" data-k="a"><b>📿 أذكار المتعبد</b><small id="rdsuma"></small></button><button class="ibb" data-act="rdo" data-k="k"><b>🌟 فضل خاتم المرسلين</b><small id="rdsumk"></small></button></div></section><button id="ptstop" class="ptstop" data-act="ptstop" hidden>⏹ إيقاف الأذان</button><section class="card ft"><button class="b" data-act="shareapp">📤 مشاركة التطبيق</button><button class="b" data-act="install">📲 تثبيت التطبيق</button><button class="b g" data-act="contact">💬 تواصل مع المنشئ</button><p><button class="b l ed" data-act="reset">🔄 إعادة الضبط</button></p></section></main><div id="hn" class="hn" onclick="this.classList.remove('show')"></div><div id="toast" class="toast"></div><div id="upd" class="upd">🔄 يتوفر تحديث جديد للتطبيق — <a data-act="reload">تحديث الآن</a></div><div id="dua" class="dua" onclick="this.classList.remove('show')"></div>
@@ -618,8 +618,8 @@ const AWLIB=[
 {id:'c_rabbika',g:9,t:'سبحان ربك رب العزة',n:1,img:1},
 {id:'wk',g:10,t:'سورة الكهف',n:1,w:3,dy:5,s:18,q:1}
 ];
-const AWLM={};AWLIB.forEach(x=>{AWLM[x.id]=x});
-const AWDEF={a:['ah','as','ab','am','al','wk'],k:['kf','ki','kq','kn','ah','as','ab','am','al','wk']},AWAL={kh:'ah',ks:'as',kb:'ab',km:'am',kl:'al'};
+for(let i=AWLIB.length;i--;)if(AWLIB[i].id==='wk')AWLIB.splice(i,1);const AWLM={};AWLIB.forEach(x=>{AWLM[x.id]=x});
+const AWDEF={a:['ah','as','ab','am','al'],k:['kf','ki','kq','kn','ah','as','ab','am','al']},AWAL={kh:'ah',ks:'as',kb:'ab',km:'am',kl:'al'};
 let AW={mode:'a',custom:[],day:'',c:{},t:{},ord:{},sel:{a:null,k:null},cnt:{a:{},k:{}},cx:{a:[],k:[]},sn:1,tk:0,vib:0,rec:{},per:'m',cur:null,pg:0,zoom:0},AWL=null,AWR=null,AWREC=null,AWPL=null,AWA=null,AWDB=null,AWI=0,AWF=0;
 const awE=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const awVib=(p,f)=>{try{if((f||AW.vib)&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
@@ -633,12 +633,12 @@ function awItems(){let L=awBase().concat(AW.custom.filter(x=>!(AW.cx[AW.mode]||[
 function awBase(){const m=AW.mode,sel=AW.sel[m]||AWDEF[m],cn=AW.cnt[m]||{};return sel.map(id=>AWLM[id]).filter(Boolean).map(x=>{const c=cn[x.id];return Object.assign({w:2},x,{n:c>0?c:(m==='k'&&x.nk?x.nk:x.n)})})}
 const awDefN=x=>AW.mode==='k'&&x.nk?x.nk:x.n,awCnt=x=>{const c=(AW.cnt[AW.mode]||{})[x.id];return c>0?c:awDefN(x)};
 function awMusBtn(x){return x.s?`<div class="rcb"><button class="b g" data-act="awmus" data-s="${x.s}"${x.a1?` data-a1="${x.a1}" data-a2="${x.a2}"`:''}>📖 ${x.a1?'افتح الآيات في المصحف':'افتح سورة '+awE(NM[x.s-1])+' في المصحف'}</button></div>`:''}
-const awlSel=()=>(AW.sel[AW.mode]||AWDEF[AW.mode]).slice(),awCOn=()=>AW.custom.filter(x=>!(AW.cx[AW.mode]||[]).includes(x.id)).length;
+const awlSel=()=>(AW.sel[AW.mode]||AWDEF[AW.mode]).filter(x=>x!=='wk'),awCOn=()=>AW.custom.filter(x=>!(AW.cx[AW.mode]||[]).includes(x.id)).length;
 function awlPaint(){const el=$('awli');if(!el)return;const m=AW.mode,sel=new Set(awlSel());
- let h=`<h3 class="awct" style="margin-top:22px">📚 كل الأذكار</h3>
+ let h=`<div class="rcb awmodes top" id="awmodes"><button class="b l" data-act="awlrst" data-m="d">↩︎ اختيار افتراضي</button><button class="b l" data-act="awlall" data-v="1" data-m="a">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0" data-m="c">✋ تحديد خاص</button></div><h3 class="awct" style="margin-top:14px">📚 كل الأذكار</h3>
 <div class="mnref">من كتاب الأذكار للإمام النووي — جمع وترتيب الشيخ رضوان صمدي</div>
 <div class="ikgd">اختر ما تريده في قائمة <b>${m==='k'?'الصغار':'الكبار'}</b> بالدائرة ◯ أمام كل بطاقة (اخترتَ <b id="lbtot">${AR(sel.size+awCOn())}</b>). ثم رتّبها بالأسهم ▲▼ في قائمتك أعلاه، وغيّر العدد بالقلم ✏️.</div>
-<div class="rcb"><button class="b l" data-act="awlall" data-v="1">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0">✕ إلغاء الكل</button><button class="b l" data-act="awlrst">↩︎ الاختيار الافتراضي</button></div>`;
+`;
   if(AW.custom.length){const cx=new Set(AW.cx[m]||[]),cn=AW.custom.length-cx.size;
   h+=`<div class="lbg" id="lbgc"><b>📝 أوراد أضفتُها</b><small>${AR(cn)}/${AR(AW.custom.length)}</small><button class="b l" data-act="awlgrpc">${cn===AW.custom.length?'إلغاء المجموعة':'تحديد المجموعة'}</button></div>`+
   AW.custom.map(x=>{const on=!cx.has(x.id);return`<div class="lbc${on?' on':''}" data-id="${x.id}" data-c="1"><button class="lbs" data-act="awlsel" data-id="${x.id}" role="checkbox" aria-checked="${on?'true':'false'}" aria-label="${awE(x.t)}">${on?'✓':''}</button><div class="lbb"><div class="lbh"><b>${awE(x.t)}</b><span class="mnr">×${AR(x.n)}</span><button class="lbe" data-act="awedit" data-id="${x.id}" aria-label="تعديل" title="تعديل">✏️</button></div><div class="meta">${x.w===3?'كل '+awDN(x.dy):x.w===1?'مرة يوميًا':'صباحًا ومساءً'}</div></div></div>`}).join('')}
@@ -1707,4 +1707,7 @@ init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();
  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(dec)})}).observe(document.body,{childList:true});
 })();
 </script>
-</body></html>
+<script>
+function awMarkModes(){const bx=document.getElementById('awmodes');if(!bx)return;try{const m=AW.mode,cur=new Set(awlSel()),def=new Set(AWDEF[m]),cx=(AW.cx[m]||[]),sameDef=cur.size===def.size&&[...cur].every(x=>def.has(x))&&cx.length===0,all=cur.size===AWLIB.length&&awCOn()===AW.custom.length;const k=sameDef?'d':(all?'a':'c');bx.querySelectorAll('button').forEach(b=>b.classList.toggle('act',b.dataset.m===k))}catch(e){}}
+(function(){const u=awlUpd,p=awlPaint;awlUpd=function(){u.apply(this,arguments);awMarkModes()};awlPaint=function(){p.apply(this,arguments);awMarkModes()};awMarkModes()})();
+</script></body></html>
