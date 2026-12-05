@@ -662,7 +662,7 @@ const awDefN=x=>AW.mode==='k'&&x.nk?x.nk:x.n,awCnt=x=>{const c=(AW.cnt[AW.mode]|
 function awMusBtn(x){return x.s?`<div class="rcb"><button class="b g" data-act="awmus" data-s="${x.s}"${x.a1?` data-a1="${x.a1}" data-a2="${x.a2}"`:''}>📖 ${x.a1?'افتح الآيات في المصحف':'افتح سورة '+awE(NM[x.s-1])+' في المصحف'}</button></div>`:''}
 const awlSel=()=>(AW.sel[AW.mode]||AWDEF[AW.mode]).filter(x=>x!=='wk'),awCOn=()=>AW.custom.filter(x=>!(AW.cx[AW.mode]||[]).includes(x.id)).length;
 function awlPaint(){const el=$('awli');if(!el)return;const m=AW.mode,sel=new Set(awlSel());
- let h=`<div class="rcb awmodes top" id="awmodes"><button class="b l" data-act="awlrst" data-m="d">اختيار افتراضي</button><button class="b l" data-act="awlall" data-v="1" data-m="a">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0" data-m="c">✋ تحديد خاص</button></div><h3 class="awct" style="margin-top:14px">📚 كل الأذكار</h3>
+ let h=`<div class="rcb awmodes top" id="awmodes"><button class="b l" data-act="awlrst" data-m="d">اختيار افتراضي</button><button class="b l" data-act="awlall" data-v="1" data-m="a">✓ تحديد الكل</button><button class="b l" data-act="awlall" data-v="0" data-m="c">✋ تحديد خاص</button><button class="b l" data-act="ovopen">∞ ذكر مفتوح</button></div><h3 class="awct" style="margin-top:14px">📚 كل الأذكار</h3>
 <div class="mnref">من كتاب الأذكار للإمام النووي — جمع وترتيب الشيخ رضوان صمدي</div>
 <div class="ikgd">اختر ما تريده في قائمة <b>${m==='k'?'الصغار':'الكبار'}</b> بالدائرة ◯ أمام كل بطاقة (اخترتَ <b id="lbtot">${AR(sel.size+awCOn())}</b>). ثم رتّبها بالأسهم ▲▼ في قائمتك أعلاه، وغيّر العدد بالقلم ✏️.</div>
 `;
@@ -1748,4 +1748,37 @@ function mv(ev){if(!armed){if(Math.abs(ev.clientY-y0)>10){dead=true;clean()}retu
 function cn(){clean()}
 function up(){var was=armed&&!dead;var f=function(ev){ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',f,true);setTimeout(function(){document.removeEventListener('click',f,true)},400);clean();if(was&&to!==from){var ids=rows.map(function(r){return r.dataset.id}),m=ids.splice(from,1)[0];ids.splice(to,0,m);var full=awItems().map(function(x){return x.id});if(full.length===ids.length){AW.ord[AW.mode]=ids;awSave();awPaint()}}}
 h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',cn)},true)})();</script>
+<script>
+/* ذكر مفتوح: عدّاد حر بلا حد، يضيف المستخدم الذكر الذي يريده. مستقل عن الأوراد المحددة */
+(function(){
+const OVK='ov_v1';let OV={list:[]};
+const oE=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ovLoad(){try{const o=JSON.parse(localStorage.getItem(OVK)||'{}');OV.list=(Array.isArray(o.list)?o.list:[]).filter(x=>x&&x.id&&typeof x.t==='string').map(x=>({id:String(x.id),t:x.t.slice(0,80),c:Math.min(9999999,Math.max(0,Math.floor(+x.c||0)))}))}catch(e){OV.list=[]}}
+function ovSave(){try{localStorage.setItem(OVK,JSON.stringify({list:OV.list}))}catch(e){}}
+const ovGet=id=>OV.list.find(x=>x.id===id);
+function ovList(){ovLoad();
+ sheet(`<h3>∞ ذكر مفتوح</h3><div class="meta" style="margin-bottom:8px">اكتب أي ذكر تريده وعُدّه بلا حدّ للعدد.</div>
+<p><label>اسم الذكر<br><input type="text" id="ov_t" maxlength="80" style="width:100%" placeholder="مثال: لا حول ولا قوة إلا بالله" onkeydown="if(event.key==='Enter'){event.preventDefault();ACT.ovadd()}"></label></p>
+<button class="b g big" data-act="ovadd">➕ إضافة وبدء العدّ</button>
+${OV.list.length?'<div class="awls">'+OV.list.map(x=>`<div class="awr" data-act="ovsel" data-id="${oE(x.id)}"><span class="tt">${oE(x.t)}</span><span class="ct">${AR(x.c)}</span><button data-act="ovdel" data-id="${oE(x.id)}" title="حذف" aria-label="حذف هذا الذكر من القائمة">🗑️</button></div>`).join('')+'</div>':''}`)}
+function ovView(id){const x=ovGet(id);if(!x)return ovList();
+ sheet(`<div class="rcb"><button class="b l" data-act="ovback">⬅️ كل الأذكار المفتوحة</button></div>
+<h3 class="awct">${oE(x.t)}</h3>
+<button id="ovr" class="awring" data-act="ovtap" data-id="${oE(x.id)}" aria-label="اضغط للعدّ"><span class="nm"><b id="ovn">${AR(x.c)}</b><small>ذكر مفتوح · بلا حد</small></span></button>
+<div class="awpm awrow1"><button class="pm" data-act="ovminus" data-id="${oE(x.id)}" aria-label="إنقاص واحدة" title="إنقاص واحدة">−</button><button class="b l" data-act="ovreset" data-id="${oE(x.id)}">🔄 تصفير</button><button class="pm" data-act="ovplus" data-id="${oE(x.id)}" aria-label="زيادة واحدة" title="زيادة واحدة">+</button></div>`)}
+function ovSet(id,d){const x=ovGet(id);if(!x)return;x.c=Math.min(9999999,Math.max(0,x.c+d));ovSave();const n=$('ovn');if(n)n.textContent=AR(x.c)}
+function ovTick(id){ovSet(id,1);try{awVib(12)}catch(e){}try{if(AW.tk)awTickS()}catch(e){}}
+Object.assign(ACT,{
+ ovopen(){ovList()},
+ ovadd(){const i=$('ov_t'),t=i?i.value.trim():'';if(!t)return toast('اكتب اسم الذكر');ovLoad();const x={id:'o'+rid(),t:t.slice(0,80),c:0};OV.list.push(x);ovSave();ovView(x.id)},
+ ovsel(a){ovLoad();ovView(a.dataset.id)},
+ ovback(){ovList()},
+ ovtap(a){ovTick(a.dataset.id)},
+ ovplus(a){ovSet(a.dataset.id,1)},
+ ovminus(a){ovSet(a.dataset.id,-1)},
+ ovreset(a){if(confirm('تصفير عدّاد هذا الذكر؟'))ovSet(a.dataset.id,-(ovGet(a.dataset.id)||{c:0}).c)},
+ ovdel(a){const id=a.dataset.id;if(!ovGet(id)||!confirm('حذف هذا الذكر من القائمة؟'))return;OV.list=OV.list.filter(x=>x.id!==id);ovSave();ovList()}
+});
+})();
+</script>
 </body></html>
