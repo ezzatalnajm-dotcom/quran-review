@@ -581,8 +581,12 @@ window.addEventListener('hashchange',()=>location.reload());
 const BUILD='20261020-100000';
 async function chk(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0].split('?')[0]+'?_='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-2047'}}),m=(await r.text()).match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD)$('upd').classList.add('show')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){chk();remCheck()}});setInterval(chk,18e5);
+function nmOpen(v){const m=/^([ak])\.(\d{1,4})$/.exec(String(v||''));if(!m)return;const k=m[1],i=+m[2],C=RDD[k],it=C&&C.d[i];if(!it)return;
+ sheet(`<h3>${C.ico} ${awE(C.name)}</h3><div class="mnref">${awE(C.g[it[0]]||'')}</div><p class="rdt" style="font-size:1.2em;line-height:2.1;text-align:center;margin:10px 0">${awE(it[1])}</p>${it[2]?`<small>${awE(it[2])}</small>`:''}<div style="display:flex;gap:8px;margin-top:12px"><button class="b g big" style="flex:1;min-height:48px" data-act="rdsh" data-k="${k}" data-i="${i}">${WAI} مشاركة</button><button class="b l big" style="flex:1;min-height:48px" data-act="rdo" data-k="${k}">📖 فتح الكتاب</button></div><button class="b l" style="width:100%;min-height:44px;margin-top:8px" data-act="close">✕ إغلاق</button>`)}
+function nmBoot(){if(V)return;let v=null;try{v=new URLSearchParams(location.search).get('nm')}catch(e){}if(!v)return;try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}setTimeout(()=>nmOpen(v),500)}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.qrNm)nmOpen(e.data.qrNm)})}catch(e){}
 function init(){load();ui();if(!V){if(!S.sd&&!done.size&&!hd.size)S.start=iso(new Date());fix();save()}document.body.classList.toggle('v',V);if(V&&VT)$('vd').textContent='(آخر تحديث: '+new Date(VT).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'})+')';
- render();chk();setTimeout(remCheck,1500);if(!V&&!plan().N)openSet();else setTimeout(()=>{},0)}
+ render();chk();setTimeout(remCheck,1500);if(!V&&!plan().N)openSet();else setTimeout(()=>{},0);try{nmBoot()}catch(e){}}
 /* ===== ركن الأوراد والأذكار ===== */
 const AWK='qr_awrad';
 const AWT={
@@ -1398,17 +1402,17 @@ function nmSave(){try{const k=Object.keys(NMG.fired);if(k.length>80)k.sort().sli
 const nmOn=c=>NMG.c[c]!==0,nmTm=k=>/^\d\d:\d\d$/.test(NMG.t[k]||'')?NMG.t[k]:NMDEF[k];
 const nmCat=a=>a.k&&String(a.k).startsWith('sl:')?'sl':(typeof DC!=='undefined'&&DC.people.some(p=>p.id===a.o.id))?'dc':'mn';
 const nmSnip=(t,n)=>{t=String(t).replace(/\s+/g,' ').trim();return t.length>(n||110)?t.slice(0,n||110)+'…':t};
-function nmPush(t,b,tag){const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:tag||'qr-nm',lang:'ar',dir:'rtl'};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)return navigator.serviceWorker.ready.then(r=>r.showNotification(nem(t),o))}catch(e){}try{new Notification(nem(t),o)}catch(e){}}
+function nmPush(t,b,tag,n){const o={body:b,icon:'icon-192.png',badge:'icon-192.png',tag:tag||'qr-nm',lang:'ar',dir:'rtl'};if(n)o.data={nm:n};try{if(navigator.serviceWorker&&navigator.serviceWorker.ready)return navigator.serviceWorker.ready.then(r=>r.showNotification(nem(t),o))}catch(e){}try{new Notification(nem(t),o)}catch(e){}}
 function nmEvents(now){const n=new Date(now),y=n.getFullYear(),m=n.getMonth(),d=n.getDate(),td=iso(n),dow=n.getDay(),at=(hm,dd)=>{const q=String(hm).split(':').map(Number);return new Date(y,m,d+(dd||0),q[0]||0,q[1]||0).getTime()},E=[],day=Math.floor(now/864e5);
- if(nmOn('kh')&&dow===4&&RKD.length>1){const it=RKD[1+Math.floor(now/6048e5)%(RKD.length-1)];E.push({k:'kh@'+td,t:at(nmTm('kh')),e:at('05:00',1),ti:'🌟 ليلة الجمعة — أكثِر من الصلاة على النبي ﷺ',b:nmSnip(it[1]),g:'kh'})}
- if(nmOn('mu')&&RAD.length){const it=RAD[day%RAD.length];E.push({k:'mu@'+td,t:at(nmTm('mu')),e:at('23:59'),ti:'📿 أذكار المتعبد',b:nmSnip(it[1]),g:'mu'})}
+ if(nmOn('kh')&&dow===4&&RKD.length>1){const ki=1+Math.floor(now/6048e5)%(RKD.length-1),it=RKD[ki];E.push({k:'kh@'+td,t:at(nmTm('kh')),e:at('05:00',1),ti:'🌟 ليلة الجمعة — أكثِر من الصلاة على النبي ﷺ',b:nmSnip(it[1]),g:'kh',n:'k.'+ki})}
+ if(nmOn('mu')&&RAD.length){const ri=day%RAD.length,it=RAD[ri];E.push({k:'mu@'+td,t:at(nmTm('mu')),e:at('23:59'),ti:'📿 أذكار المتعبد',b:nmSnip(it[1]),g:'mu',n:'a.'+ri})}
  if(nmOn('az')){E.push({k:'az1@'+td,t:at(nmTm('az1')),e:at('12:00'),ti:'🤲 أذكار الصباح',b:'حان وقت أذكار الصباح — افتح «الأوراد والمسبحة»',g:'az1'});E.push({k:'az2@'+td,t:at(nmTm('az2')),e:at('23:59'),ti:'🤲 أذكار المساء',b:'حان وقت أذكار المساء — افتح «الأوراد والمسبحة»',g:'az2'})}
  if(nmOn('qd')&&typeof qdTot==='function'&&(qdTot()>0||QD.s>0)){const p=qdTot(),s=QD.s;E.push({k:'qd@'+td,t:at(nmTm('qd')),e:at('23:59'),ti:'🕋 القضاء',b:'عليك '+(p?AR(p)+' صلاة':'')+(p&&s?' و':'')+(s?AR(s)+' يوم صيام':'')+' — سجّل ما قضيته اليوم',g:'qd'})}
  if(nmOn('kf')&&dow===5){try{const dh=ptTimes(new Date(y,m,d)).find(r=>r.id==='dhuhr');if(dh)E.push({k:'kf@'+td,t:dh.t-NMG.kfm*6e4,e:dh.t,ti:'📖 سورة الكهف',b:'اقرأ سورة الكهف قبل صلاة الجمعة — بقي نحو '+(NMG.kfm===60?'ساعة':AR(NMG.kfm)+' دقيقة'),g:'kf'})}catch(e){}}
  if(nmOn('hs'))E.push({k:'hs@'+td,t:at(nmTm('hs')),e:at('23:59'),ti:'⚖️ حاسب نفسك',b:'حان وقت محاسبة اليوم — افتح ركن «حاسب نفسك»',g:'hs'});
  return E}
 function nmCheck(){if(V||!NMG.all)return;const now=Date.now(),vis=!document.hidden,out=S.rn&&window.Notification&&Notification.permission==='granted';if(!vis&&!out)return;
- nmEvents(now).forEach(x=>{if(now<x.t||now>x.e||NMG.fired[x.k])return;NMG.fired[x.k]=1;nmSave();if(vis)showHn(x.ti,x.b);else nmPush(x.ti,x.b,'qr-nm-'+x.g)})}
+ nmEvents(now).forEach(x=>{if(now<x.t||now>x.e||NMG.fired[x.k])return;NMG.fired[x.k]=1;nmSave();if(vis)showHn(x.ti,x.b);else nmPush(x.ti,x.b,'qr-nm-'+x.g,x.n)})}
 function nmSheet(){NMS=1;const tm=(k,l)=>`<label>${l} <input type="time" value="${nmTm(k)}" onchange="nmTime('${k}',this.value)"></label> `,
  ex={th:`<button class="b l" data-act="nmold">⚙️ الوقت والشكل</button>`,kh:tm('kh','مساء الخميس'),mu:tm('mu','الساعة'),az:tm('az1','صباحًا')+tm('az2','مساءً'),qd:tm('qd','الساعة'),pt:`<button class="b l" data-act="pto">⚙️ ضبط كل صلاة</button>`,kf:`<label>قبل الصلاة بـ <input type="number" min="5" max="600" value="${NMG.kfm}" style="width:70px" onchange="nmKfm(this.value)"> دقيقة</label>`,hs:tm('hs','الساعة')},
  ds={th:S.ron?'يوميًا عند '+S.time:'يوميًا'},

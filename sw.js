@@ -52,9 +52,10 @@ self.addEventListener('fetch', e => {
 // الضغط على الإشعار يفتح التطبيق (أو يعيد التركيز عليه إن كان مفتوحًا)
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  const nm = (e.notification.data && e.notification.data.nm) || '';   // الذكر المقصود (مثل a.12)
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if ('focus' in c) return c.focus(); }
-    return clients.openWindow(ROOT);
+    for (const c of list) { if ('focus' in c) { if (nm) { try { c.postMessage({ qrNm: nm }); } catch (x) {} } return c.focus(); } }
+    return clients.openWindow(nm ? ROOT + '?nm=' + encodeURIComponent(nm) : ROOT);
   }));
 });
 
