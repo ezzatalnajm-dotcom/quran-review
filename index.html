@@ -1770,7 +1770,7 @@ function ovSet(id,d){const x=ovGet(id);if(!x)return;x.c=Math.min(9999999,Math.ma
 function ovTick(id){ovSet(id,1);try{awVib(12)}catch(e){}try{if(AW.tk)awTickS()}catch(e){}}
 Object.assign(ACT,{
  ovopen(){ovList()},
- ovadd(){const i=$('ov_t'),t=i?i.value.trim():'';if(!t)return toast('اكتب اسم الذكر');ovLoad();const x={id:'o'+rid(),t:t.slice(0,80),c:0};OV.list.push(x);ovSave();ovView(x.id)},
+ ovadd(){const i=$('ov_t'),t=i?i.value.trim():'';ovLoad();if(!t){const ex=OV.list.find(x=>x.t==='ذكر مفتوح');if(ex)return ovView(ex.id)}const x={id:'o'+rid(),t:(t||'ذكر مفتوح').slice(0,80),c:0};OV.list.push(x);ovSave();ovView(x.id)},
  ovsel(a){ovLoad();ovView(a.dataset.id)},
  ovback(){ovList()},
  ovtap(a){ovTick(a.dataset.id)},
