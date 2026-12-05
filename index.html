@@ -566,7 +566,7 @@ const ACT={close(){MP.open=false;$('sheet').classList.remove('show')},
  exit(){location.href=location.href.split('#')[0]},
  theme(){const d=!document.body.classList.contains('dark');try{localStorage.setItem('qr_theme',d?'dark':'light')}catch(e){}ui()},
  mode(){const d=!document.body.classList.contains('desk');try{localStorage.setItem('qr_mode',d?'desk':'phone')}catch(e){}ui()},
- shareapp(){const u=location.href.split('#')[0],t='📖 تطبيق مراجعة وحفظ القرآن';navigator.share?navigator.share({title:t,url:u}).catch(()=>{}):window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+u),'_blank')},
+ shareapp(){const SH='🌿 مسبحة وأذكار الصباح والمساء 🌿\n\nتطبيق بسيط بدون إعلانات مع تنبيهات في أوقات الأذكار 🔔\n\nوتقدر كمان:\n• تضيف أو تعدل أذكارك زي ما تحب ✏️\n• تسجل صوت بالذكر وينعاد لك ⚙️\n\nافتح الرابط وثبّته على شاشتك:\nhttps://masbaha-nu.vercel.app/\n\nاللهم إن كنت كتبت لي أجرا عن ذلك  فاكتبه لي ولوالدي ولأصحاب الحقوق علي وللمسلمين والمسلمات والمؤمنين والمؤمنات الأحياء منهم والأموات 🤍';navigator.share?navigator.share({text:SH}).catch(()=>{}):window.open('https://wa.me/?text='+encodeURIComponent(SH),'_blank')},
  install(){if(DP&&!((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone))ACT.doinstall();else installSheet()},
  doinstall(){if(!DP)return;DP.prompt();DP.userChoice&&DP.userChoice.then(c=>{if(c.outcome==='accepted')toast('✅ جارٍ التثبيت');DP=null})},
  contact(){window.open('https://wa.me/97477107247?text='+encodeURIComponent('السلام عليكم أ. عزت، بخصوص تطبيق مراجعة الحفظ:'),'_blank')}};
