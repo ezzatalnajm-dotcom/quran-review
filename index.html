@@ -1704,7 +1704,12 @@ Object.assign(ACT,{
  ptdel(a){const i=+a.dataset.i;awRecDel('adhan'+i);delete PT.has[i];delete PT.vn[i];ptSave();ptPaint()},
  ptperm(){if(!window.Notification)return toast('المتصفح لا يدعم الإشعارات');Notification.requestPermission().then(()=>ptPaint())},
  ptvib(){try{navigator.vibrate?navigator.vibrate([400,200,400]):toast('جهازك لا يدعم الاهتزاز')}catch(e){}}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){ptCheck();nmCheck()}});
+/* v7: الموقع التلقائي + عرضه في الرأس */
+function hlocPaint(){try{let e=document.getElementById('hloc');if(!e){const h=document.querySelector('header');if(!h)return;e=document.createElement('p');e.id='hloc';e.style.cssText='font-size:12px;opacity:.85;margin:4px 0 0';h.appendChild(e)}const L=mnLoc(),q=Math.abs(L[0]-25.29)<1.5&&Math.abs(L[1]-51.53)<1.5;e.textContent=q?'📍 الدوحة · الجدول الرسمي لقطر':'📍 '+L[0].toFixed(2)+'، '+L[1].toFixed(2)+' · حساب فلكي (رابطة العالم الإسلامي)'}catch(e){}}
+function autoLoc(){if(!navigator.geolocation)return;const go=()=>navigator.geolocation.getCurrentPosition(p=>{try{const o=mnLoc(),ch=Math.abs(o[0]-p.coords.latitude)>.1||Math.abs(o[1]-p.coords.longitude)>.1;localStorage.setItem(QBK,JSON.stringify({lat:p.coords.latitude,lon:p.coords.longitude}));QB.lat=p.coords.latitude;QB.lon=p.coords.longitude;QB.src='g';if(ch){try{ptCard()}catch(e){}hlocPaint()}}catch(e){}},()=>{},{timeout:12000,maximumAge:600000});try{navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')go();else if(s.state==='prompt'&&!lsg('qr_askloc')){try{localStorage.setItem('qr_askloc','1')}catch(e){}go()}}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ptCheck();nmCheck();autoLoc()}});
+setTimeout(()=>{hlocPaint();autoLoc()},1200);setInterval(hlocPaint,60000);
+
 
 init();awLoad();awCard();nwLoad();nwCard();locInit();mnLoad();dcLoad();ikLoad();slLoad();ptLoad();mnCard();dcCard();ikCard();slCard();ptCard();qdLoad();qdCard();rdLoad();rdCard();setInterval(ptCheck,15000);setTimeout(mnCheck,2500);nmLoad();setTimeout(nmCheck,3000);setInterval(nmCheck,30000);setInterval(mnCheck,30000);
 </script>
