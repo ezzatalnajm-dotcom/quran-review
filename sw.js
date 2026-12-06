@@ -1,5 +1,5 @@
 // مراجعة الحفظ — Service Worker: يتيح العمل دون إنترنت مع وصول التحديثات تلقائيًا
-const V = 'qr-v2';
+const V = 'qr-v3';
 const ROOT = self.registration.scope;
 
 self.addEventListener('install', e => {
