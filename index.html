@@ -993,19 +993,20 @@ function qbDial(b){let t='';for(let i=0;i<36;i++){const L=i%9===0?16:i%3===0?10:
 function qbPaint(){const el=$('qbb');if(!el)return;const b=qbBear(QB.lat,QB.lon),km=Math.round(qbDist(QB.lat,QB.lon)),loc=QB.src==='g'?'📍 موقعك الحالي':QB.src==='s'?'📍 آخر موقع محفوظ':'📍 الدوحة (افتراضي)';
  el.innerHTML=`<div class="qbi"><b class="qbn">${AR(Math.round(b))}°</b><div>القبلة نحو ${qbWord(b)} — بزاوية ${AR(Math.round(b))}° مع اتجاه عقارب الساعة من الشمال</div><small>${loc} · المسافة إلى الكعبة نحو ${AR(km)} كم</small></div>
 <div class="qbw" id="qbw"><div class="qbro" id="qbro">${qbDial(b)}</div><div class="qbar" aria-hidden="true"><svg viewBox="0 0 300 300"><path d="M150 4l-12 22h24z"/></svg></div></div>
-<div class="qbs" id="qbs" role="status"></div>
-<div class="rcb"><button class="b g" data-act="qbgps">📍 تحديد موقعي</button><button class="b" data-act="qbcmp">${QB.on?'⏹ إيقاف البوصلة':'🧭 تشغيل البوصلة'}</button></div>
-<p class="meta qbt">وجّه أعلى الهاتف نحو السهم الذهبي ثم أدِره حتى يستقر 🕋 تحت السهم العلوي. الهاتف يكون مستويًا وبعيدًا عن المعادن والمغناطيس، وإن بدت البوصلة غير دقيقة فحرّكه على شكل 8.<br>الاتجاه تقريبي (قد يختلف بضع درجات)، فيُستحسن مطابقته بمحراب أقرب مسجد.<br>🔒 الموقع يُحسب ويُحفظ على جهازك فقط.</p>`;qbTick()}
-function qbTick(){const ro=$('qbro'),st=$('qbs'),w=$('qbw');if(!ro||!st)return;const b=qbBear(QB.lat,QB.lon),h=QB.h;
+<div class="qbs" id="qbs" role="status"></div><div class="meta" id="qbdg" style="text-align:center;font-size:11px;direction:ltr"></div>
+<div class="rcb"><button class="b g" data-act="qbgps">📍 تحديد موقعي</button><button class="b" data-act="qbcal">🎯 معايرة</button><button class="b" data-act="qbcmp">${QB.on?'⏹ إيقاف البوصلة':'🧭 تشغيل البوصلة'}</button></div>
+<p class="meta qbt">للمعايرة: ثبّت الهاتف مستويًا وأعلاه نحو القبلة الحقيقية (محراب مسجد قريب) ثم اضغط «🎯 معايرة» مرة واحدة. وإلا وجّه أعلى الهاتف نحو السهم الذهبي ثم أدِره حتى يستقر 🕋 تحت السهم العلوي. الهاتف يكون مستويًا وبعيدًا عن المعادن والمغناطيس، وإن بدت البوصلة غير دقيقة فحرّكه على شكل 8.<br>الاتجاه تقريبي (قد يختلف بضع درجات)، فيُستحسن مطابقته بمحراب أقرب مسجد.<br>🔒 الموقع يُحسب ويُحفظ على جهازك فقط.</p>`;qbTick()}
+function qbTick(){const ro=$('qbro'),st=$('qbs'),w=$('qbw');if(!ro||!st)return;const dg=$('qbdg');if(dg)dg.textContent=QB.raw==null?'':'raw '+Math.round(QB.raw)+'° · corr '+Math.round(qbOff())+'° · '+(QB.dg||'');const b=qbBear(QB.lat,QB.lon),h=QB.h;
  if(h==null){ro.style.transform='rotate(0deg)';w.classList.remove('hit');QB.hit=0;st.textContent=QB.on?'⏳ جارٍ قراءة البوصلة…':'شغّل البوصلة لتتبّع الاتجاه، أو استعن بالزاوية أعلاه';return}
  ro.style.transform='rotate('+(-h).toFixed(1)+'deg)';const d=((b-h+540)%360)-180,hit=Math.abs(d)<=4;w.classList.toggle('hit',hit);
  st.textContent=hit?'✅ أنت متجه نحو القبلة':(d>0?'↻ أدر الهاتف يمينًا ':'↺ أدر الهاتف يسارًا ')+AR(Math.round(Math.abs(d)))+'°';
  if(hit&&!QB.hit)awVib(40,1);QB.hit=hit?1:0}
 const __qt=qbTick;qbTick=function(){__qt.apply(this,arguments);try{const q=document.querySelector(".qmini");if(q)q.classList.toggle("hit",!!QB.hit)}catch(e){}};
+const QBO='qr_qboff';function qbOff(){const v=parseFloat(lsg(QBO));return isFinite(v)?v:0}
 function qbDecl(){return Math.abs(QB.lat-25.3)<4&&Math.abs(QB.lon-51.5)<4?2.6:0}
 function qbOri(e){let h=null;if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
  else if(e.type==='deviceorientationabsolute'||e.absolute){if(e.alpha==null||e.beta==null||e.gamma==null)return;h=qbHead(e.alpha,e.beta,e.gamma)}
- if(h==null)return;h=(h+qbDecl()+360)%360;QB.got=1;const df=QB.h==null?0:((h-QB.h+540)%360)-180;QB.h=QB.h==null?h:(QB.h+df*.3+360)%360;
+ if(h==null)return;QB.raw=(h+qbDecl()+360)%360;QB.dg=(e.type.length>20?'abs ':'rel ')+(e.alpha==null?'':Math.round(e.alpha)+'/'+Math.round(e.beta)+'/'+Math.round(e.gamma));h=(h+qbDecl()+qbOff()+720)%360;QB.got=1;const df=QB.h==null?0:((h-QB.h+540)%360)-180;QB.h=QB.h==null?h:(QB.h+df*.3+360)%360;
  if(!QB.raf)QB.raf=requestAnimationFrame(()=>{QB.raf=0;qbTick()})}
 async function qbStart(){if(QB.on)return;try{const D=window.DeviceOrientationEvent;
   if(D&&typeof D.requestPermission==='function'){const r=await D.requestPermission();if(r!=='granted'){toast('لم يُمنح إذن حساسات الحركة');return}}
@@ -1019,7 +1020,10 @@ Object.assign(ACT,{
  ibd(){sheet('<h3>🤲 العبادة اليومية</h3><div class="ibg">'+ibBtns()+'</div>')},
  qbo(){ACT.close();qbLoad();$('qb').classList.add('show');document.body.style.overflow='hidden';$('qb').scrollTop=0;QB.h=null;qbPaint();
   const D=window.DeviceOrientationEvent;if('ondeviceorientationabsolute' in window&&!(D&&typeof D.requestPermission==='function'))qbStart()},
+ ptfix(el){try{Android.fix(el.dataset.w)}catch(e){}},
  qbx(){qbClose()},
+ qbcal(){if(QB.raw==null)return toast('شغّل البوصلة أولاً');if(qbOff()!==0){try{localStorage.removeItem(QBO)}catch(e){}toast('↺ أُلغيت المعايرة');return qbTick()}
+  const b=qbBear(QB.lat,QB.lon),o=((b-QB.raw+540)%360)-180;try{localStorage.setItem(QBO,String(o))}catch(e){}QB.h=null;toast('✅ تمت المعايرة (تصحيح '+Math.round(o)+'°). اضغط معايرة مرة أخرى للإلغاء',5000);qbTick()},
  qbcmp(){if(QB.on){qbStop();qbPaint()}else qbStart()},
  qbgps(){if(!navigator.geolocation)return toast('المتصفح لا يدعم تحديد الموقع');toast('📍 جارٍ تحديد الموقع…',4000);
   navigator.geolocation.getCurrentPosition(p=>{QB.lat=p.coords.latitude;QB.lon=p.coords.longitude;QB.src='g';try{localStorage.setItem(QBK,JSON.stringify({lat:QB.lat,lon:QB.lon}))}catch(e){}qbPaint();toast('✅ تم تحديد موقعك')},
@@ -1633,7 +1637,7 @@ const PTK='qr_pt',PTR=Math.PI/180,pS=x=>Math.sin(x*PTR),pC=x=>Math.cos(x*PTR),pT
 const PTM={qatar:{n:'قطر (الفجر ١٨° · العشاء بعد المغرب بـ٩٠ دقيقة)',f:18,i:'90m'},uq:{n:'أم القرى (الفجر ١٨.٥° · العشاء بعد المغرب بـ٩٠ دقيقة)',f:18.5,i:'90m'},mwl:{n:'رابطة العالم الإسلامي (١٨° · ١٧°)',f:18,i:17},egy:{n:'الهيئة المصرية (١٩.٥° · ١٧.٥°)',f:19.5,i:17.5},kuw:{n:'الكويت (١٨° · ١٧.٥°)',f:18,i:17.5}},
  PTIDS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء'],['mid','نصف الليل']];
 let PT={m:'qatar',asr:1,mid:'f',off:{},s:{n:{},v:{},a:{}},voice:2,vn:{},has:{},fired:{},sets:0},PTA=null,PTI=0;
-function ptLoad(){try{const o=JSON.parse(lsg(PTK)||'{}');PT.m=PTM[o.m]?o.m:'qatar';PT.asr=o.asr===2?2:1;PT.mid=o.mid==='s'?'s':'f';PT.off=o.off&&typeof o.off==='object'?o.off:{};const s=o.s||{};PT.s={n:s.n||{},v:s.v||{},a:s.a||{}};PT.voice=[1,2,3].includes(o.voice)?o.voice:2;PT.vn=o.vn||{};PT.fired=o.fired||{}}catch(e){}}
+function ptLoad(){try{const raw=lsg(PTK),o=JSON.parse(raw||'{}');if(!raw){o.s={n:{},v:{},a:{fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1}}}PT.m=PTM[o.m]?o.m:'qatar';PT.asr=o.asr===2?2:1;PT.mid=o.mid==='s'?'s':'f';PT.off=o.off&&typeof o.off==='object'?o.off:{};const s=o.s||{};PT.s={n:s.n||{},v:s.v||{},a:s.a||{}};PT.voice=[1,2,3].includes(o.voice)?o.voice:2;PT.vn=o.vn||{};PT.fired=o.fired||{}}catch(e){}}
 function ptSave(){try{const k=Object.keys(PT.fired);if(k.length>40)k.sort().slice(0,20).forEach(x=>delete PT.fired[x]);localStorage.setItem(PTK,JSON.stringify({m:PT.m,asr:PT.asr,mid:PT.mid,off:PT.off,s:PT.s,voice:PT.voice,vn:PT.vn,fired:PT.fired}))}catch(e){}}
 function ptJD(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function ptSunPos(jd){const D=jd-2451545,g=f360(357.529+.98560028*D),q=f360(280.459+.98564736*D),L=f360(q+1.915*pS(g)+.02*pS(2*g)),e=23.439-3.6e-7*D,RA=f24(pA2(pC(e)*pS(L),pC(L))/15);return{decl:pAS(pS(e)*pS(L)),eqt:((q/15-RA+12)%24+24)%24-12}}
@@ -1661,12 +1665,26 @@ function ptStr(){const r=ptNext(Date.now());return r?r.n+' '+ptFmt(r.t):'—'}
 function ptCard(){const e=$('ptsum');if(e)e.textContent=ptStr()}
 const ptAll=t=>PTIDS.every(([id])=>PT.s[t][id]),ptAny=t=>PTIDS.some(([id])=>PT.s[t][id]);
 const PTT=[['n','🔔','إشعار'],['v','📳','اهتزاز'],['a','🔊','صوت']];
+function ptStat(){try{if(!window.Android||!Android.status)return'';const o=JSON.parse(Android.status());if(!o.v)return'';
+ const bad=[],fx=[],tm=t=>new Date(t).toLocaleString('ar',{weekday:'long',hour:'numeric',minute:'2-digit'});
+ if(o.other)bad.push('تطبيق «مواقيت الأذان» المنفصل مثبت: هو من يرنّ وهذا التطبيق يسكت');
+ if(!o.on)bad.push('التنبيهات متوقفة من الإعدادات');
+ if(!o.notif){bad.push('الإشعارات مغلقة للتطبيق');fx.push(['notif','🔔 افتح الإشعارات'])}
+ if(o.chOff){bad.push('قناة إشعار الصلاة مغلقة');fx.push(['notif','🔔 افتح الإشعارات'])}
+ if(!o.bat){bad.push('البطارية قد توقف التطبيق');fx.push(['battery','🔋 استثناء البطارية']);fx.push(['auto','🚀 التشغيل التلقائي'])}
+ if(o.err)bad.push('خطأ: '+String(o.err).slice(0,60));
+ let ln=o.next>o.now?'⏰ الأذان القادم مجدول: '+(o.nextN||'')+' — '+tm(o.next):(bad.length?'':'⚠️ لا يوجد أذان مجدول — فعّل 🔊 أو 🔔 لصلاة ثم افتح هذه الشاشة');
+ let h='<div class="awhint" style="display:block;text-align:center;font-size:13px;font-weight:700;margin:6px 0;color:'+(bad.length||o.next<=o.now?'#b3261e':'#1b7a3d')+'">'+ln+(bad.length?'<br>'+bad.join('<br>'):'')+'</div>';
+ if(o.fire)h+='<div class="meta" style="text-align:center">آخر منبّه وصل التطبيق: '+tm(o.fire)+'</div>';
+ if(o.volMax&&o.vol/o.volMax<=.3){h+='<div class="awhint" style="display:block;text-align:center;font-size:13px;color:#b3261e;font-weight:700">🔉 صوت المنبّه منخفض ('+o.vol+'/'+o.volMax+') — الأذان يتبع صوت المنبّه</div>';fx.push(['volume','🔊 ارفع الصوت'])}
+ if(fx.length){const u={};h+='<div class="rcb">'+fx.filter(f=>!u[f[0]]&&(u[f[0]]=1)).map(f=>'<button class="b l" data-act="ptfix" data-w="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'}
+ return h}catch(e){return''}}
 function ptPaint(){const el=$('ptb');if(!el)return;const now=Date.now(),td=new Date(now),rows=ptTimes(td),nx=ptNext(now),hj=mnHij(Date.UTC(td.getFullYear(),td.getMonth(),td.getDate())+MN.set.off*MNDAY);
  const perm=window.Notification&&Notification.permission==='granted';
  el.innerHTML=`<div class="mnref">📍 ${ptLocName()}<br><small>${MNWD[td.getDay()]} ${AR(td.getDate())} ${MNGM[td.getMonth()]} ${AR(td.getFullYear())} م${hj?' — '+AR(hj.d)+' '+MNHM[hj.m-1]+' '+AR(hj.y)+' هـ':''}</small></div>
 <div class="awtop"><div class="awtot"><small>⏳ القادم: <span id="ptnn">${nx?nx.n:''}</span></small><b id="ptnx" class="dig">${nx?ptHMS(nx.t-now):'--:--:--'}</b></div><div class="awtg" style="font-size:13px;color:#fff;text-align:center"><span id="ptnt">${nx?ptFmt(nx.t):''}</span></div></div>
 <div class="ptm">${PTT.map(([k,ic,t])=>`<button class="ptmb${ptAll(k)?' on':ptAny(k)?' part':''}" data-act="ptmst" data-t="${k}" aria-pressed="${ptAll(k)?'true':'false'}" aria-label="${t} لكل المواقيت" title="${t} لكل المواقيت"><span>${ic}</span><small>${t} للكل</small></button>`).join('')}</div>
-<div class="meta" style="text-align:center">الزر الكبير يشغّل أو يوقف النوع لكل المواقيت دفعة واحدة، ثم عدّل ما تشاء في كل موعد بالأزرار الصغيرة.</div>
+${ptStat()}${ptAny('a')?'':'<div class="awhint" style="display:block;text-align:center;color:#b3261e;font-size:13px;font-weight:700;margin:6px 0">🔇 صوت الأذان مطفأ — اضغط «صوت للكل» ليرنّ الأذان</div>'}<div class="meta" style="text-align:center">الزر الكبير يشغّل أو يوقف النوع لكل المواقيت دفعة واحدة، ثم عدّل ما تشاء في كل موعد بالأزرار الصغيرة.</div>
 <div class="ptl">${rows.map(r=>`<div class="ptr${nx&&nx.id===r.id&&nx.t===r.t?' next':''}${r.t<now?' past':''}"><b>${r.n}</b><span class="ptt dig">${ptFmt(r.t)}</span><span class="ptc">${PTT.map(([k,ic,t])=>`<button class="pts${PT.s[k][r.id]?' on':''}" data-act="ptsw" data-id="${r.id}" data-t="${k}" aria-pressed="${PT.s[k][r.id]?'true':'false'}" aria-label="${t} ${r.n}" title="${t}">${ic}</button>`).join('')}</span></div>`).join('')}</div>
 <div class="rcb"><button class="b l" data-act="qbo">🧭 القبلة</button><button class="b l" data-act="ptgps">📍 تحديد موقعي</button><button class="b l" data-act="ptcity" hidden style="display:none">🏙️ اختيار مدينة</button><button class="b l" data-act="ptset">⚙️ الإعدادات</button><button class="b l" data-act="ptts">▶ تجربة الصوت</button></div>
 ${PT.sets?ptSettings(perm):''}
