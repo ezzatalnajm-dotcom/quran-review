@@ -1663,7 +1663,7 @@ function ptNext(now){const n=new Date(now),L=[-1,0,1].map(k=>ptTimes(new Date(n.
 function ptLocName(){try{return hlocPaintText()}catch(e){return'الدوحة'}}
 function ptStr(){const r=ptNext(Date.now());return r?r.n+' '+ptFmt(r.t):'—'}
 function ptCard(){const e=$('ptsum');if(e)e.textContent=ptStr()}
-const ptAll=t=>PTIDS.every(([id])=>PT.s[t][id]),ptAny=t=>PTIDS.some(([id])=>PT.s[t][id]);
+const PTA5=PTIDS.filter(([id])=>id!=='sunrise'&&id!=='mid'),ptAll=t=>(t==='a'?PTA5:PTIDS).every(([id])=>PT.s[t][id]),ptAny=t=>(t==='a'?PTA5:PTIDS).some(([id])=>PT.s[t][id]);
 const PTT=[['n','🔔','إشعار'],['v','📳','اهتزاز'],['a','🔊','صوت']];
 function ptStat(){try{if(!window.Android||!Android.status)return'';const o=JSON.parse(Android.status());if(!o.v)return'';
  const bad=[],fx=[],tm=t=>new Date(t).toLocaleString('ar',{weekday:'long',hour:'numeric',minute:'2-digit'});
@@ -1717,7 +1717,7 @@ function ptOpen(){ACT.close();mnLoad();ptLoad();MN.cal=null;$('pt').classList.ad
 function ptClose(){clearInterval(PTI);PTI=0;$('pt').classList.remove('show');document.body.classList.remove('awo');document.body.style.overflow='';ptCard()}
 Object.assign(ACT,{
  pto(){ptOpen()},ptx(){ptClose()},
- ptmst(a){const t=a.dataset.t,on=!ptAll(t);PTIDS.forEach(([id])=>{PT.s[t][id]=on});ptSave();ptPaint();if(t==='n'&&on&&window.Notification&&Notification.permission==='default')toast('اضغط ⚙️ ثم «السماح بإشعارات النظام» ليصلك الإشعار خارج التطبيق',4000)},
+ ptmst(a){const t=a.dataset.t,on=!ptAll(t);PTIDS.forEach(([id])=>{PT.s[t][id]=t==='a'&&on&&(id==='sunrise'||id==='mid')?false:on});ptSave();ptPaint();if(t==='n'&&on&&window.Notification&&Notification.permission==='default')toast('اضغط ⚙️ ثم «السماح بإشعارات النظام» ليصلك الإشعار خارج التطبيق',4000)},
  ptsw(a){const t=a.dataset.t,id=a.dataset.id;PT.s[t][id]=!PT.s[t][id];ptSave();ptPaint()},
  ptset(){PT.sets=PT.sets?0:1;ptPaint();if(PT.sets)setTimeout(()=>{const e=document.querySelector('#ptb .awpd');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},60)},
  ptgps(){try{localStorage.removeItem('qr_manloc')}catch(e){}if(!navigator.geolocation)return toast('المتصفح لا يدعم تحديد الموقع');toast('📍 جارٍ تحديد الموقع…',4000);navigator.geolocation.getCurrentPosition(p=>{try{localStorage.setItem(QBK,JSON.stringify({lat:p.coords.latitude,lon:p.coords.longitude}))}catch(e){}QB.lat=p.coords.latitude;QB.lon=p.coords.longitude;QB.src='g';ptPaint();ptCard();toast('✅ تم تحديد موقعك وحُسبت المواقيت')},()=>toast('تعذّر تحديد الموقع — الحساب على '+(ptLocName().startsWith('الدوحة')?'الدوحة':'آخر موقع محفوظ')),{timeout:12000,maximumAge:600000})},
