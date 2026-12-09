@@ -1948,8 +1948,9 @@ function ovView(id){const x=ovGet(id);if(!x)return ovList();
  sheet(`<div class="rcb"><button class="b l" data-act="ovback">⬅️ كل الأذكار المفتوحة</button></div>
 <div class="awcorner"><span class="ic ic1"><button class="awic" data-act="ovreset" data-id="${oE(x.id)}" aria-label="تصفير العدّاد" title="تصفير العدّاد">🔄</button></span></div>
 <button id="ovr" class="awring" data-act="ovtap" data-id="${oE(x.id)}" aria-label="اضغط للعدّ"><span class="nm"><b id="ovn">${AR(x.c)}</b><small>ذكر مفتوح · بلا حد</small></span></button>
-<div style="height:121px"></div>
-<div class="awpm awrow1"><button class="pm" data-act="ovminus" data-id="${oE(x.id)}" aria-label="إنقاص واحدة" title="إنقاص واحدة">−</button><button class="pm" data-act="ovplus" data-id="${oE(x.id)}" aria-label="زيادة واحدة" title="زيادة واحدة">+</button></div>`)}
+<div style="height:81px"></div>
+<div class="awpm awrow1"><button class="pm" data-act="ovminus" data-id="${oE(x.id)}" aria-label="إنقاص واحدة" title="إنقاص واحدة">−</button><button class="pm" data-act="ovplus" data-id="${oE(x.id)}" aria-label="زيادة واحدة" title="زيادة واحدة">+</button></div>
+<h3 class="awct">${oE(x.t)}</h3>`)}
 function ovSet(id,d){const x=ovGet(id);if(!x)return;x.c=Math.min(9999999,Math.max(0,x.c+d));ovSave();const n=$('ovn');if(n)n.textContent=AR(x.c)}
 function ovTick(id){ovSet(id,1);try{awVib(12)}catch(e){}try{if(AW.tk)awTickS()}catch(e){}}
 Object.assign(ACT,{
