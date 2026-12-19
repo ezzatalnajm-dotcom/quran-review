@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f2a4a"><meta name="build" content="20261020-100000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>مراجعة الحفظ</title>
+<meta name="theme-color" content="#0f2a4a"><meta name="build" content="20261219-122000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>مراجعة الحفظ</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--h:#0f2a4a;--c:#fff;--t:#1d2a3a;--n:#0f2a4a;--g:#d4a93c;--bg:#f5f2ea;--ok:#2f9e63;--ms:#d9534f}
@@ -31,6 +31,12 @@ button.b{background:var(--n);color:#fff;border:0;border-radius:10px;padding:9px 
 button.b.g{background:var(--ok)}button.b.l{background:#e9e5d8;color:var(--h)}
 #fab{position:fixed;left:10px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:5}
 #fab button{width:48px;height:48px;border-radius:50%;border:2px solid var(--g);background:var(--n);font-size:21px;box-shadow:0 3px 10px #0004;cursor:pointer}
+#qdconfirm{box-sizing:border-box;width:calc(100% - 32px);max-width:380px;border:0;border-radius:16px;background:var(--c);color:var(--t);padding:20px;text-align:right}
+#qdconfirm::backdrop{background:#0008}
+#qdconfirm h3{margin:0;color:var(--h);font-size:20px}
+#qdconfirm p{margin:8px 0 14px;line-height:1.8}
+#qdconfirm form{display:flex;gap:8px}
+#qdconfirm button{flex:1;min-height:44px;margin:0}
 .sheet{display:none;position:fixed;inset:0;background:#0007;z-index:10;align-items:flex-end;justify-content:center}.sheet.show{display:flex}
 .in{background:var(--c);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px;position:relative}
 .x{position:absolute;left:10px;top:8px;border:0;background:none;font-size:20px;cursor:pointer}
@@ -680,7 +686,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&/^https?:/.test
 setInterval(remCheck,30000);
 document.addEventListener('click',e=>{const d=e.target.closest('.d');if(d)return openDay(+d.dataset.i);const a=e.target.closest('[data-act]');a&&ACT[a.dataset.act]&&ACT[a.dataset.act](a)});
 window.addEventListener('hashchange',()=>location.reload());
-const BUILD='20261020-100000';
+const BUILD='20261219-122000';
 async function chk(){try{if(!/^https?:/.test(location.protocol))return;const r=await fetch(location.href.split('#')[0].split('?')[0]+'?_='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-2047'}}),m=(await r.text()).match(/name="build" content="([^"]+)"/);if(m&&m[1]!==BUILD)$('upd').classList.add('show')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){chk();remCheck()}});setInterval(chk,18e5);
 function nmOpen(v){const m=/^([ak])\.(\d{1,4})$/.exec(String(v||''));if(!m)return;const k=m[1],i=+m[2],C=RDD[k],it=C&&C.d[i];if(!it)return;
@@ -1621,6 +1627,16 @@ function qdPaint(){const el=$('qdb');if(!el)return;const t=QD.tab;
 function qdOpen(){ACT.close();qdLoad();$('qd').classList.add('show');document.body.classList.add('awo');document.body.style.overflow='hidden';$('qd').scrollTop=0;qdPaint()}
 function qdClose(){$('qd').classList.remove('show');document.body.classList.remove('awo');document.body.style.overflow='';qdCard()}
 function qdUp(m){qdSave();qdPaint();qdCard();if(m)toast(m)}
+function qdConfirm(text,record){
+ if($('qdconfirm'))return;
+ const dlg=document.createElement('dialog');dlg.id='qdconfirm';
+ dlg.setAttribute('aria-labelledby','qdconfirm-title');dlg.setAttribute('aria-describedby','qdconfirm-desc');
+ dlg.innerHTML='<h3 id="qdconfirm-title">هل أنت متأكد؟</h3><p id="qdconfirm-desc"></p><form method="dialog"><button class="b g" value="record">تأكيد التسجيل</button><button class="b l" value="cancel" autofocus>إلغاء</button></form>';
+ dlg.querySelector('p').textContent=text;
+ dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+ dlg.addEventListener('close',()=>{const ok=dlg.returnValue==='record';dlg.remove();if(ok)record()},{once:true});
+ $('qd').append(dlg);dlg.showModal();
+}
 Object.assign(ACT,{
  rcplay(){if(RCP)return rcpStop();if(!RCA)return toast(RCR?'جارٍ تجهيز التسجيل… اضغط مرة أخرى بعد لحظة':'لم يُسجَّل صوتك على هذا الجهاز');const u=URL.createObjectURL(RCA.blob),a=new Audio(u);RCP={a,u};a.onended=()=>rcpStop();a.onerror=()=>{rcpStop();toast('تعذّر تشغيل التسجيل')};const b=$('rcplay');if(b)b.textContent='⏹ إيقاف';a.play().catch(()=>{rcpStop();toast('تعذّر تشغيل التسجيل')})},
  qdo(){qdOpen()},qdfold(a){const k=a.dataset.k;if(k!=='w1'&&k!=='w2')return;QD[k]=QD[k]?0:1;qdPaint()},qdx(){qdClose()},qdtab(a){QD.tab=a.dataset.v==='s'?'s':'p';qdPaint()},
@@ -1628,8 +1644,8 @@ Object.assign(ACT,{
  qdsadd(){const n=Math.floor(+$('qd_s').value);if(!(n>=1&&n<=9999))return toast('اكتب عدد الأيام من ١ إلى ٩٩٩٩');QD.s=Math.min(QDMAX,QD.s+n);qdUp('✅ أُضيف '+AR(n)+' يوم صيام')},
  qded(a){const k=a.dataset.id,cur=k==='s'?QD.s:QD.p[k];if(k!=='s'&&!(k in QD.p))return;sheet(`<h3>✏️ تعديل العدد</h3><p><b>${qdName(k)}</b> — المتبقي حاليًا ${AR(cur)}</p><p><label>العدد المتبقي<br><input type="number" id="qd_e" min="0" max="99999" inputmode="numeric" value="${cur}"></label></p><button class="b g big" data-act="qdesave" data-id="${k}">حفظ</button>`)},
  qdesave(a){const k=a.dataset.id,v=Math.floor(+$('qd_e').value);if(!(v>=0&&v<=QDMAX))return toast('اكتب عددًا من ٠ إلى ٩٩٩٩٩');if(k==='s')QD.s=v;else if(k in QD.p)QD.p[k]=v;ACT.close();qdUp('✅ تم الحفظ')},
- qdone(a){const k=a.dataset.id,cur=k==='s'?QD.s:QD.p[k];if(!(cur>0))return;if(k==='s'&&!confirm('تأكيد: هل قضيتَ يومًا من الصيام فعلًا؟'))return;if(k==='s')QD.s--;else QD.p[k]--;QD.dn[k]++;qdUp('🤲 تقبّل الله منك')},
- qdday(){const ks=QDP.filter(([k])=>QD.p[k]>0);if(!ks.length)return;if(!confirm('تأكيد: هل قضيتَ يومًا كاملًا (الفجر والظهر والعصر والمغرب والعشاء) فعلًا؟'))return;ks.forEach(([k])=>{QD.p[k]--;QD.dn[k]++});qdUp('🤲 تقبّل الله منك')}
+ qdone(a){const k=a.dataset.id,cur=k==='s'?QD.s:QD.p[k];if(!(cur>0))return;if(k==='s'){if(!confirm('تأكيد: هل قضيتَ يومًا من الصيام فعلًا؟'))return;QD.s--;QD.dn.s++;qdUp('🤲 تقبّل الله منك');return}qdConfirm('تسجيل قضاء صلاة '+qdName(k)+' مرة واحدة.',()=>{QD.p[k]--;QD.dn[k]++;qdUp('🤲 تقبّل الله منك')})},
+ qdday(){const ks=QDP.filter(([k])=>QD.p[k]>0);if(!ks.length)return;const text=ks.length===QDP.length?'تسجيل قضاء يوم كامل (الصلوات الخمس).':ks.length===1?'تسجيل قضاء صلاة '+ks[0][1]+' مرة واحدة.':'تسجيل قضاء الصلوات التالية: '+ks.map(([,n])=>n).join('، ')+'.';qdConfirm(text,()=>{ks.forEach(([k])=>{QD.p[k]--;QD.dn[k]++});qdUp('🤲 تقبّل الله منك')})}
 });
 /* ===== مواقيت الصلاة ===== */
 const PTK='qr_pt',PTR=Math.PI/180,pS=x=>Math.sin(x*PTR),pC=x=>Math.cos(x*PTR),pT=x=>Math.tan(x*PTR),pAS=x=>Math.asin(x)/PTR,pAC=x=>Math.acos(x)/PTR,pA2=(y,x)=>Math.atan2(y,x)/PTR,pAT=x=>Math.atan(x)/PTR,f360=x=>((x%360)+360)%360,f24=x=>((x%24)+24)%24;
