@@ -1607,9 +1607,10 @@ Object.assign(ACT,{gdopen(){gdSheet(0)},gdgo(a){gdSheet(+a.dataset.i)},nmold2(){
 const QDK='qr_qd',QDP=[['f','الفجر'],['d','الظهر'],['a','العصر'],['m','المغرب'],['i','العشاء']],QDMAX=99999;
 let QD={p:{f:0,d:0,a:0,m:0,i:0},s:0,dn:{f:0,d:0,a:0,m:0,i:0,s:0},tab:'p'};
 const qdInt=v=>Math.max(0,Math.min(QDMAX,Math.floor(+v)||0)),qdName=k=>k==='s'?'الصيام':(QDP.find(q=>q[0]===k)||[0,''])[1];
-function qdLoad(){try{const o=JSON.parse(lsg(QDK)||'{}'),p=o.p||{},d=o.dn||{};QDP.forEach(([k])=>{QD.p[k]=qdInt(p[k]);QD.dn[k]=qdInt(d[k])});QD.s=qdInt(o.s);QD.dn.s=qdInt(d.s)}catch(e){}}
+function qdLoad(){try{const o=JSON.parse(lsg(QDK)||'{}'),p=o.p||{},d=o.dn||{};QDP.forEach(([k])=>{QD.p[k]=qdInt(p[k]);QD.dn[k]=Number.isSafeInteger(d[k])&&d[k]>=0&&d[k]<=Number.MAX_SAFE_INTEGER-QDMAX?d[k]:qdInt(d[k])});QD.s=qdInt(o.s);QD.dn.s=qdInt(d.s)}catch(e){}}
 function qdSave(){try{localStorage.setItem(QDK,JSON.stringify({p:QD.p,s:QD.s,dn:QD.dn}))}catch(e){}}
-const qdTot=()=>QDP.reduce((t,[k])=>t+QD.p[k],0);
+// Keep qr_qd backward-compatible: required total = remaining + completed.
+const qdTarget=k=>QD.p[k]+QD.dn[k],qdTot=()=>QDP.reduce((t,[k])=>t+QD.p[k],0),qdHasPrayers=()=>QDP.some(([k])=>qdTarget(k)>0);
 function qdStr(){const p=qdTot(),s=QD.s;return p||s?(p?AR(p)+' صلاة':'')+(p&&s?' · ':'')+(s?AR(s)+' صيام':''):'ابدأ بتحديد ما عليك'}
 function qdCard(){const e=$('qdsum');if(e)e.textContent=qdStr()}
 function qdPaint(){const el=$('qdb');if(!el)return;const t=QD.tab;
@@ -1618,21 +1619,22 @@ function qdPaint(){const el=$('qdb');if(!el)return;const t=QD.tab;
  const wis=t==='p'?`<div class="mnref qdw"><b>🕋 أهمية قضاء الصلاة</b><q>«إِنَّ أَوَّلَ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ مِنْ عَمَلِهِ صَلَاتُهُ، فَإِنْ صَلُحَتْ فَقَدْ أَفْلَحَ وَأَنْجَحَ، وَإِنْ فَسَدَتْ فَقَدْ خَابَ وَخَسِرَ»</q><small>رواه الترمذي والنسائي</small><q>«مَنْ نَسِيَ صَلَاةً أَوْ نَامَ عَنْهَا فَكَفَّارَتُهَا أَنْ يُصَلِّيَهَا إِذَا ذَكَرَهَا»</q><small>رواه البخاري ومسلم</small><p>الصلاة أول ما يُسأل عنه العبد، وما فاتك منها دَينٌ في ذمّتك لا يسقط بالتأجيل. فبادر بقضائه، واقضِ كل يوم ما تقدر عليه ولو قليلًا؛ فأحبّ العمل إلى الله أدومه وإن قلّ، ولا تيأس من رحمة الله فهو يحب التوّابين. وفي الحالات الخاصة اسأل أهل العلم.</p></div>`
  :`<div class="mnref qdw"><b>🌙 أهمية قضاء الصيام</b><q>«فَدَيْنُ اللَّهِ أَحَقُّ أَنْ يُقْضَى»</q><small>رواه البخاري ومسلم</small><p>أيام الصيام التي أفطرتها دَينٌ لله في ذمّتك، فبادر بقضائها قبل أن يأتي رمضان التالي، واستعن بالله ولا تعجز. وفي الحالات الخاصة (كالتأخير بعد رمضان أو الكفارة) اسأل أهل العلم.</p></div>`;
  let b;
- if(t==='p'){b=tg('w2','تحديد عام')+(QD.w2?`<div class="mnc soon"><div class="mnbd"><h4>تحديد عام</h4><p>عدد الأيام التي عليك قضاؤها يُضاف لكل صلاة من الخمس (مثلًا ٢٠ يومًا = ٢٠ فجر و٢٠ ظهر و٢٠ عصر و٢٠ مغرب و٢٠ عشاء).<br><small>اضغط «قضيت» بجانب الصلاة لتسجيلها، أو اضغط القلم لضبط العدد المتبقي.</small></p><p><input type="number" id="qd_g" min="1" max="9999" inputmode="numeric" placeholder="عدد الأيام" style="width:120px"> <button class="b g" data-act="qdgadd">إضافة للخمس</button></p></div></div>`:'')+
-  QDP.map(([k,n])=>`<div class="mnc"><div class="mnh"><div class="mnbt" style="cursor:default"><span class="mnt"><b>${n}</b><small>قضيتَ ${AR(QD.dn[k])}</small></span><span class="qdn" style="font-size:19px;white-space:nowrap"><bdo dir="ltr">${AR(QD.dn[k])} / ${AR(QD.p[k]+QD.dn[k])}</bdo></span></div><span class="mna"><button class="qdok" data-act="qdone" data-id="${k}"${QD.p[k]?'':' disabled'} aria-label="قضيتُ صلاة ${n}" title="قضيتُ صلاة ${n}">قضيت</button><button data-act="qded" data-id="${k}" aria-label="تعديل العدد" title="تعديل العدد">✏️</button></span></div></div>`).join('')+
-  `<button class="b g big" data-act="qdday"${qdTot()?'':' disabled'}>✓ قضيتُ يومًا كاملًا (الخمس صلوات)</button><div class="meta" style="text-align:center">المتبقي: ${AR(qdTot())} صلاة</div>`}
+ if(t==='p'){b=tg('w2','تحديد عام')+(QD.w2?`<div class="mnc soon"><div class="mnbd"><h4>تحديد عام</h4><p>عدد الأيام التي عليك قضاؤها يُضاف لكل صلاة من الخمس (مثلًا ٢٠ يومًا = ٢٠ فجر و٢٠ ظهر و٢٠ عصر و٢٠ مغرب و٢٠ عشاء).<br><small>اضغط «قضيت» بجانب الصلاة لتسجيلها، أو اضغط القلم لتعديل إجمالي عدد القضاء المطلوب.</small></p><p><input type="number" id="qd_g" min="1" max="9999" inputmode="numeric" placeholder="عدد الأيام" style="width:120px"> <button class="b g" data-act="qdgadd">إضافة للخمس</button></p></div></div>`:'')+
+  QDP.map(([k,n])=>`<div class="mnc"><div class="mnh"><div class="mnbt" style="cursor:default"><span class="mnt"><b>${n}</b><small>قضيتَ ${AR(QD.dn[k])}</small></span><span class="qdn" style="font-size:19px;white-space:nowrap"><bdo dir="ltr">${AR(QD.dn[k])} / ${AR(qdTarget(k))}</bdo></span></div><span class="mna"><button class="qdok" data-act="qdone" data-id="${k}"${QD.p[k]?'':' disabled'} aria-label="قضيتُ صلاة ${n}" title="قضيتُ صلاة ${n}">قضيت</button><button data-act="qded" data-id="${k}" aria-label="تعديل العدد المطلوب لصلاة ${n}" title="تعديل العدد المطلوب">✏️</button></span></div></div>`).join('')+
+  `<button class="b g big" data-act="qdday"${qdTot()?'':' disabled'}>✓ قضيتُ يومًا كاملًا (الخمس صلوات)</button><div class="meta" style="text-align:center">المتبقي: ${AR(qdTot())} صلاة</div><button class="b l" style="display:block;margin:8px auto 0;min-height:44px" data-act="qdreset"${qdHasPrayers()?'':' disabled'}>تصفير عدادات الصلاة</button>`}
  else{b=`<div class="mnc soon"><div class="mnbd"><h4>➕ أيام الصيام المطلوبة</h4><p><input type="number" id="qd_s" min="1" max="9999" inputmode="numeric" placeholder="عدد الأيام" style="width:120px"> <button class="b g" data-act="qdsadd">إضافة أيام</button></p></div></div>`+
   `<div class="mnc"><div class="mnh"><div class="mnbt" style="cursor:default"><span class="mnt"><b>أيام الصيام المتبقية</b><small>قضيتَ ${AR(QD.dn.s)}</small></span><span class="qdn">${AR(QD.s)}</span></div><span class="mna"><button data-act="qded" data-id="s" aria-label="تعديل العدد" title="تعديل العدد">✏️</button></span></div></div><button class="b g big" data-act="qdone" data-id="s"${QD.s?'':' disabled'}>✓ قضيتُ يومَ صيام</button>`}
   el.innerHTML=seg+tg('w1',t==='p'?'📖 أهمية قضاء الصلاة':'📖 أهمية قضاء الصيام')+(QD.w1?wis:'')+b}
 function qdOpen(){ACT.close();qdLoad();$('qd').classList.add('show');document.body.classList.add('awo');document.body.style.overflow='hidden';$('qd').scrollTop=0;qdPaint()}
 function qdClose(){$('qd').classList.remove('show');document.body.classList.remove('awo');document.body.style.overflow='';qdCard()}
 function qdUp(m){qdSave();qdPaint();qdCard();if(m)toast(m)}
-function qdConfirm(text,record){
+function qdConfirm(text,record,label='تأكيد التسجيل'){
  if($('qdconfirm'))return;
  const dlg=document.createElement('dialog');dlg.id='qdconfirm';
  dlg.setAttribute('aria-labelledby','qdconfirm-title');dlg.setAttribute('aria-describedby','qdconfirm-desc');
  dlg.innerHTML='<h3 id="qdconfirm-title">هل أنت متأكد؟</h3><p id="qdconfirm-desc"></p><form method="dialog"><button class="b g" value="record">تأكيد التسجيل</button><button class="b l" value="cancel" autofocus>إلغاء</button></form>';
  dlg.querySelector('p').textContent=text;
+ dlg.querySelector('[value="record"]').textContent=label;
  dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
  dlg.addEventListener('close',()=>{const ok=dlg.returnValue==='record';dlg.remove();if(ok)record()},{once:true});
  $('qd').append(dlg);dlg.showModal();
@@ -1642,8 +1644,11 @@ Object.assign(ACT,{
  qdo(){qdOpen()},qdfold(a){const k=a.dataset.k;if(k!=='w1'&&k!=='w2')return;QD[k]=QD[k]?0:1;qdPaint()},qdx(){qdClose()},qdtab(a){QD.tab=a.dataset.v==='s'?'s':'p';qdPaint()},
  qdgadd(){const n=Math.floor(+$('qd_g').value);if(!(n>=1&&n<=9999))return toast('اكتب عدد الأيام من ١ إلى ٩٩٩٩');QDP.forEach(([k])=>{QD.p[k]=Math.min(QDMAX,QD.p[k]+n)});qdUp('✅ أُضيف '+AR(n)+' يوم لكل صلاة')},
  qdsadd(){const n=Math.floor(+$('qd_s').value);if(!(n>=1&&n<=9999))return toast('اكتب عدد الأيام من ١ إلى ٩٩٩٩');QD.s=Math.min(QDMAX,QD.s+n);qdUp('✅ أُضيف '+AR(n)+' يوم صيام')},
- qded(a){const k=a.dataset.id,cur=k==='s'?QD.s:QD.p[k];if(k!=='s'&&!(k in QD.p))return;sheet(`<h3>✏️ تعديل العدد</h3><p><b>${qdName(k)}</b> — المتبقي حاليًا ${AR(cur)}</p><p><label>العدد المتبقي<br><input type="number" id="qd_e" min="0" max="99999" inputmode="numeric" value="${cur}"></label></p><button class="b g big" data-act="qdesave" data-id="${k}">حفظ</button>`)},
- qdesave(a){const k=a.dataset.id,v=Math.floor(+$('qd_e').value);if(!(v>=0&&v<=QDMAX))return toast('اكتب عددًا من ٠ إلى ٩٩٩٩٩');if(k==='s')QD.s=v;else if(k in QD.p)QD.p[k]=v;ACT.close();qdUp('✅ تم الحفظ')},
+ qded(a){const k=a.dataset.id;if(k==='s'){sheet(`<h3>✏️ تعديل العدد</h3><p><b>الصيام</b> — المتبقي حاليًا ${AR(QD.s)}</p><p><label>العدد المتبقي<br><input type="number" id="qd_e" min="0" max="99999" inputmode="numeric" value="${QD.s}"></label></p><button class="b g big" data-act="qdesave" data-id="s">حفظ</button>`);return}
+  if(!QDP.some(([id])=>id===k))return;const done=QD.dn[k];sheet(`<h3>✏️ تعديل العدد المطلوب</h3><p><b>${qdName(k)}</b> · قضيتَ ${AR(done)}</p><p><label>إجمالي العدد المطلوب (المقام)<br><input type="number" id="qd_e" min="${done}" max="${done+QDMAX}" inputmode="numeric" value="${qdTarget(k)}"></label></p><button class="b g big" data-act="qdesave" data-id="${k}">حفظ</button>`)},
+ qdesave(a){const k=a.dataset.id,input=$('qd_e');if(!input)return;if(k==='s'){const v=Math.floor(+input.value);if(!(v>=0&&v<=QDMAX))return toast('اكتب عددًا من ٠ إلى ٩٩٩٩٩');QD.s=v}
+  else{if(!QDP.some(([id])=>id===k))return;const v=input.valueAsNumber,done=QD.dn[k];if(!Number.isSafeInteger(v))return toast('اكتب العدد المطلوب كرقم صحيح');if(v<done)return toast('العدد المطلوب لا يقل عما قضيته: '+AR(done));if(v>done+QDMAX)return toast('أقصى عدد مطلوب: '+AR(done+QDMAX));QD.p[k]=v-done}ACT.close();qdUp('✅ تم الحفظ')},
+ qdreset(){if(!qdHasPrayers())return;qdConfirm('سيتم تصفير المطلوب وما قضيته في الصلوات الخمس. لن تتغير عدادات الصيام، ولا يمكن التراجع عن التصفير.',()=>{QDP.forEach(([k])=>{QD.p[k]=0;QD.dn[k]=0});qdUp('تم تصفير عدادات الصلاة')},'تأكيد التصفير')},
  qdone(a){const k=a.dataset.id,cur=k==='s'?QD.s:QD.p[k];if(!(cur>0))return;if(k==='s'){if(!confirm('تأكيد: هل قضيتَ يومًا من الصيام فعلًا؟'))return;QD.s--;QD.dn.s++;qdUp('🤲 تقبّل الله منك');return}qdConfirm('تسجيل قضاء صلاة '+qdName(k)+' مرة واحدة.',()=>{QD.p[k]--;QD.dn[k]++;qdUp('🤲 تقبّل الله منك')})},
  qdday(){const ks=QDP.filter(([k])=>QD.p[k]>0);if(!ks.length)return;const text=ks.length===QDP.length?'تسجيل قضاء يوم كامل (الصلوات الخمس).':ks.length===1?'تسجيل قضاء صلاة '+ks[0][1]+' مرة واحدة.':'تسجيل قضاء الصلوات التالية: '+ks.map(([,n])=>n).join('، ')+'.';qdConfirm(text,()=>{ks.forEach(([k])=>{QD.p[k]--;QD.dn[k]++});qdUp('🤲 تقبّل الله منك')})}
 });
